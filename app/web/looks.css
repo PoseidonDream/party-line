@@ -320,5 +320,119 @@ html[data-look="arcade"][data-theme="light"] {
 :where(html[data-look="arcade"]) .join-card { border-radius: 20px; background: var(--a-card); border: 3px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
 :where(html[data-look="arcade"]) .join-lang, :where(html[data-look="arcade"]) .theme-toggle { background: var(--a-card); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
 
+/* =====================================================================================================
+   SUNSET — neon dusk on the coast: a violet night sky with pink and orange light, palm silhouettes on the
+   sign-in and loading screens (img/look-sunset.svg, drawn for this app), slanted poster headings.
+   ===================================================================================================== */
+html[data-look="sunset"] {   /* after sunset (dark) */
+  --s-grad: linear-gradient(100deg, #ff5fae 0%, #ff8a5c 55%, #ffc24a 100%); --s-on-grad: #2a0519;
+  --bg: #140a26; --panel: #1e1136; --panel-2: #2c1b4b; --field: #100720; --line: #3d2763; --line-soft: rgba(255, 255, 255, .07);
+  --fg: #fff4fb; --dim: #bdabd9;
+  --look-accent: #ff4fa8; --lamp: #ff4fa8; --lamp-ink: #ff8cc6; --lamp-glow: rgba(255, 79, 168, .45); --lamp-tint: rgba(255, 79, 168, .15); --on-lamp: #2a0519;
+  --ok: #2ee6c8; --on-ok: #04201b; --danger: #ff6b5e; --danger-soft: rgba(255, 107, 94, .16); --on-danger: #2a0906; --streak: #ffb347;
+  --jack: #100720; --stage-bg: #08040f; --scrim: rgba(10, 4, 22, .74);
+  --shadow: 0 24px 64px rgba(6, 2, 16, .7), 0 0 0 1px rgba(255, 79, 168, .14);
+  --glass: rgba(30, 17, 54, .96);
+  --av-s: 70%; --av-l: 44%; --av-fg: #ffffff; --name-s: 90%; --name-l: 76%;
+  --s-sky: radial-gradient(1200px 520px at 50% 118%, rgba(255, 122, 89, .26), transparent 62%), radial-gradient(900px 520px at 88% -12%, rgba(255, 79, 168, .24), transparent 60%), linear-gradient(180deg, #1b0b33 0%, #140a26 60%, #25103a 100%);
+  --s-side: rgba(24, 12, 46, .86); --s-rail: rgba(14, 6, 30, .9); --s-head: rgba(20, 10, 38, .55); --s-card: rgba(34, 19, 60, .92); --s-hover: rgba(255, 79, 168, .1);
+  --lg1: #ffd76a; --lg2: #fff; --lg3: #ffb347;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  html[data-look="sunset"]:not([data-theme="dark"]) {   /* golden hour (light) */
+  --bg: #fff4ea; --panel: #ffe8d6; --panel-2: #ffd5bf; --field: #fffaf5; --line: #efc3aa; --line-soft: rgba(120, 40, 60, .1);
+  --fg: #2a1238; --dim: #6b4a77;
+  --look-accent: #d81b74; --lamp: #d81b74; --lamp-ink: #b3125e; --lamp-glow: rgba(216, 27, 116, .3); --lamp-tint: rgba(216, 27, 116, .12); --on-lamp: #ffffff;
+  --ok: #086455; --on-ok: #f1fffb; --danger: #c0262d; --danger-soft: rgba(192, 38, 45, .1); --on-danger: #ffffff; --streak: #9a3412;
+  --jack: #ffd5bf; --stage-bg: #1b0b33; --scrim: rgba(60, 20, 50, .4);
+  --shadow: 0 18px 50px rgba(120, 40, 70, .22), 0 0 0 1px rgba(216, 27, 116, .1);
+  --glass: rgba(255, 250, 245, .97);
+  --av-s: 72%; --av-l: 80%; --av-fg: #2a1238; --name-s: 70%; --name-l: 30%;
+  --s-sky: radial-gradient(1200px 520px at 50% 118%, rgba(255, 138, 92, .34), transparent 62%), radial-gradient(900px 520px at 88% -12%, rgba(255, 95, 174, .22), transparent 60%), linear-gradient(180deg, #ffe9f1 0%, #fff4ea 50%, #ffe3c8 100%);
+  --s-side: rgba(255, 232, 214, .9); --s-rail: rgba(255, 219, 199, .92); --s-head: rgba(255, 250, 245, .6); --s-card: rgba(255, 250, 245, .95); --s-hover: rgba(216, 27, 116, .08);
+  --lg1: #b3125e; --lg2: #e2622b; --lg3: #7a1fd8;
+  color-scheme: light;
+  }
+}
+html[data-look="sunset"][data-theme="light"] {
+  --bg: #fff4ea; --panel: #ffe8d6; --panel-2: #ffd5bf; --field: #fffaf5; --line: #efc3aa; --line-soft: rgba(120, 40, 60, .1);
+  --fg: #2a1238; --dim: #6b4a77;
+  --look-accent: #d81b74; --lamp: #d81b74; --lamp-ink: #b3125e; --lamp-glow: rgba(216, 27, 116, .3); --lamp-tint: rgba(216, 27, 116, .12); --on-lamp: #ffffff;
+  --ok: #086455; --on-ok: #f1fffb; --danger: #c0262d; --danger-soft: rgba(192, 38, 45, .1); --on-danger: #ffffff; --streak: #9a3412;
+  --jack: #ffd5bf; --stage-bg: #1b0b33; --scrim: rgba(60, 20, 50, .4);
+  --shadow: 0 18px 50px rgba(120, 40, 70, .22), 0 0 0 1px rgba(216, 27, 116, .1);
+  --glass: rgba(255, 250, 245, .97);
+  --av-s: 72%; --av-l: 80%; --av-fg: #2a1238; --name-s: 70%; --name-l: 30%;
+  --s-sky: radial-gradient(1200px 520px at 50% 118%, rgba(255, 138, 92, .34), transparent 62%), radial-gradient(900px 520px at 88% -12%, rgba(255, 95, 174, .22), transparent 60%), linear-gradient(180deg, #ffe9f1 0%, #fff4ea 50%, #ffe3c8 100%);
+  --s-side: rgba(255, 232, 214, .9); --s-rail: rgba(255, 219, 199, .92); --s-head: rgba(255, 250, 245, .6); --s-card: rgba(255, 250, 245, .95); --s-hover: rgba(216, 27, 116, .08);
+  --lg1: #b3125e; --lg2: #e2622b; --lg3: #7a1fd8;
+  color-scheme: light;
+}
+
+:where(html[data-look="sunset"]) body { background: var(--s-sky) fixed; background-color: var(--bg); }
+:where(html[data-look="sunset"]) .app { background: transparent; }
+:where(html[data-look="sunset"]) .side { background: var(--s-side); border-right: 1px solid var(--line); }
+:where(html[data-look="sunset"]) .rail { background: var(--s-rail); border-right: 1px solid var(--line); }
+:where(html[data-look="sunset"]) .user-area { background: var(--s-rail); border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
+:where(html[data-look="sunset"]) .main { background: transparent; }
+:where(html[data-look="sunset"]) .rail-btn { border-radius: 14px; }
+:where(html[data-look="sunset"]) .rail-btn[aria-current="true"] { box-shadow: 0 0 0 2px var(--lamp), 0 0 22px var(--lamp-glow); }
+:where(html[data-look="sunset"]) .rail-btn.rail-home[aria-current="true"] { background: var(--s-grad); color: var(--s-on-grad); }
+:where(html[data-look="sunset"]) .rail-item::before { background: var(--s-grad); box-shadow: 0 0 12px var(--lamp-glow); }
+:where(html[data-look="sunset"]) .server-btn { font-style: italic; letter-spacing: .03em; }
+:where(html[data-look="sunset"]) .server-head { border-bottom: 1px solid var(--line); }
+:where(html[data-look="sunset"]) .chan:hover { background: var(--s-hover); }
+:where(html[data-look="sunset"]) .chan[aria-current="true"] { background: var(--s-grad); color: var(--s-on-grad); font-weight: 700; box-shadow: 0 6px 22px var(--lamp-glow); }
+:where(html[data-look="sunset"]) .chan[aria-current="true"] .glyph, :where(html[data-look="sunset"]) .chan[aria-current="true"] > .ic { color: var(--s-on-grad); }
+:where(html[data-look="sunset"]) .chan[aria-current="true"] .count-pill { box-shadow: 0 0 0 2px var(--s-on-grad); }
+:where(html[data-look="sunset"]) .chan.in-voice .ic { filter: drop-shadow(0 0 6px var(--ok)); }
+:where(html[data-look="sunset"]) .nav-item:hover { background: var(--s-hover); }
+:where(html[data-look="sunset"]) .nav-item[aria-current="true"] { background: var(--s-grad); color: var(--s-on-grad); }
+:where(html[data-look="sunset"]) .ub:hover { background: var(--s-hover); }
+:where(html[data-look="sunset"]) .status-dot { --dot-ring: var(--bg); }
+:where(html[data-look="sunset"]) .main-head { border-bottom: 1px solid var(--line); background: var(--s-head); }
+:where(html[data-look="sunset"]) .view-title { font: 800 22px/1.1 var(--font-display); font-style: italic; text-transform: uppercase; letter-spacing: .04em; }
+:where(html[data-look="sunset"]) .chan-intro .glyph-big { background: var(--s-grad); color: var(--s-on-grad); box-shadow: 0 10px 34px var(--lamp-glow); }
+:where(html[data-look="sunset"]) .chan-intro h2 { font-style: italic; text-transform: uppercase; letter-spacing: .02em; }
+:where(html[data-look="sunset"]) .day-line span { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--s-card); }
+:where(html[data-look="sunset"]) .messages > .msg:hover { background: var(--s-hover); }
+:where(html[data-look="sunset"]) .reaction { border-radius: 999px; background: var(--s-card); }
+:where(html[data-look="sunset"]) .reaction.mine { background: var(--lamp-tint); border-color: var(--lamp); }
+:where(html[data-look="sunset"]) .poll-card, :where(html[data-look="sunset"]) .lfg-card { background: var(--s-card); border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0, 0, 0, .18); }
+:where(html[data-look="sunset"]) .poll-opt { border-radius: 12px; }
+:where(html[data-look="sunset"]) .poll-opt::before { background: linear-gradient(90deg, var(--lamp-tint), rgba(255, 138, 92, .28)); }
+:where(html[data-look="sunset"]) .poll-opt.won { border-color: var(--lamp); box-shadow: 0 0 16px var(--lamp-glow); }
+:where(html[data-look="sunset"]) .composer-box { background: var(--s-card); border-radius: 18px; border: 1px solid var(--line); }
+:where(html[data-look="sunset"]) .composer-box:focus-within { border-color: var(--lamp); box-shadow: 0 0 0 3px var(--lamp-tint), 0 0 34px var(--lamp-glow); }
+:where(html[data-look="sunset"]) .btn { border-radius: 12px; background: var(--s-card); }
+:where(html[data-look="sunset"]) .btn:hover { border-color: var(--lamp); }
+:where(html[data-look="sunset"]) .btn.primary { background: var(--s-grad); color: var(--s-on-grad); border-color: transparent; box-shadow: 0 10px 34px var(--lamp-glow); font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .06em; font-size: 19px; }
+:where(html[data-look="sunset"]) .btn.small.primary { font-size: 15px; letter-spacing: .04em; }
+:where(html[data-look="sunset"]) .head-actions .btn.small:not(.primary) { background: transparent; border-color: transparent; }
+:where(html[data-look="sunset"]) .head-actions .btn.small:not(.primary):hover { background: var(--s-hover); border-color: transparent; }
+:where(html[data-look="sunset"]) .head-actions #vcChatBtn { background: var(--s-grad); color: var(--s-on-grad); border-color: transparent; box-shadow: 0 6px 22px var(--lamp-glow); }
+:where(html[data-look="sunset"]) .tab[aria-selected="true"] { background: var(--lamp-tint); color: var(--fg); box-shadow: inset 0 -2px 0 var(--lamp); }
+:where(html[data-look="sunset"]) .theme-opt input:checked + span { background: var(--s-grad); color: var(--s-on-grad); }
+:where(html[data-look="sunset"]) .name-legend { background-image: linear-gradient(100deg, var(--nc, var(--lg1)) 0%, var(--lg2) 45%, var(--nc, var(--lg1)) 60%, var(--lg3) 100%); }
+:where(html[data-look="sunset"]) .vc-status { background: var(--s-card); border-radius: 14px; }
+:where(html[data-look="sunset"]) .tile { border: 2px solid transparent; border-radius: 20px; background: linear-gradient(var(--panel), var(--panel)) padding-box, var(--s-grad) border-box; box-shadow: 0 16px 44px rgba(0, 0, 0, .25); }
+:where(html[data-look="sunset"]) .tile .avatar { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--lamp), 0 0 26px var(--lamp-glow); }
+/* the scene: tall palms on the loading screen (only the name is in front of them); a low horizon on the sign-in screen,
+   where it stays under the words (and isn't shown on a narrow or low screen, where the page scrolls over it) */
+:where(html[data-look="sunset"]) .switching::before { content: ""; position: fixed; inset: auto 0 0 0; height: min(46vh, 520px); background: url(/img/look-sunset.svg) center bottom / cover no-repeat; pointer-events: none; z-index: 0; }
+:where(html[data-look="sunset"]) .switching { align-items: start; padding-top: 22vh; }
+@media (min-width: 861px) and (min-height: 720px) {
+  :where(html[data-look="sunset"]) body:has(#join:not([hidden]))::before { content: ""; position: fixed; inset: auto 0 0 0; height: min(26vh, 240px); background: url(/img/look-sunset-low.svg) center bottom / cover no-repeat; pointer-events: none; z-index: 0; }
+}
+:where(html[data-look="sunset"]) .join { position: relative; z-index: 1; }
+:where(html[data-look="sunset"]) .switching .boot-box { position: relative; z-index: 1; }
+:where(html[data-look="sunset"]) .wordmark { font-style: italic; letter-spacing: .02em; text-shadow: 0 6px 30px rgba(0, 0, 0, .25); }
+:where(html[data-look="sunset"]) .wordmark .lit, :where(html[data-look="sunset"]) .boot-mark .lit { background: var(--s-grad); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 6px 26px var(--lamp-glow)); padding-right: .08em; }
+:where(html[data-look="sunset"]) .boot-mark { font-style: italic; }
+:where(html[data-look="sunset"]) .jack.lit::after { background: var(--s-grad); box-shadow: 0 0 16px 4px var(--lamp-glow); }
+:where(html[data-look="sunset"]) .join-card { background: var(--s-card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35), 0 0 0 1px var(--lamp-tint); }
+:where(html[data-look="sunset"]) .join-lang, :where(html[data-look="sunset"]) .theme-toggle { background: var(--s-card); border-color: var(--line); }
+
 /* In the accent picker, the first colour is "the look's own" */
 :where(html[data-look]) .accent-opt:first-child span { background: var(--look-accent, var(--sw)); }

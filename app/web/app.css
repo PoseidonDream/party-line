@@ -665,7 +665,8 @@ kbd { font: 600 12px var(--font-mono); padding: 2px 7px; border-radius: 6px; bor
 .theme-opt input:focus-visible + span { outline: 2px solid var(--lamp); outline-offset: 2px; }
 /* The look chooser (Settings → Look; the looks themselves are in looks.css): three small pictures of the app, each
    drawn in its look's own colours and in the brightness that's on now (data-mode on <html>, set with the theme). */
-.look-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.look-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 520px) { .look-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .look-opt { position: relative; cursor: pointer; }
 .look-opt input { position: absolute; opacity: 0; pointer-events: none; }
 .look-card { display: grid; gap: 2px; height: 100%; align-content: start; padding: 8px 8px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--field); text-align: center; transition: border-color .12s, box-shadow .15s; }
@@ -691,6 +692,8 @@ kbd { font: 600 12px var(--font-mono); padding: 2px 7px; border-radius: 6px; bor
 :root[data-mode="light"] .look-opt[data-demo="paper"] { --d-rail: #e9dfcd; --d-side: #f0e9db; --d-main: #f7f2e8; --d-ink: #675b49; --d-line: #c9bca2; --d-accent: #b84a31; --d-box: #fdfaf4; --d-drop: 2px 2px 0 rgba(70, 50, 20, .18); }
 .look-opt[data-demo="arcade"] { --d-rail: #2337c9; --d-side: #3a2a8a; --d-main: #1d1a2c; --d-ink: #cfc8f3; --d-accent: #ffd93b; --d-box: #2a2640; --d-head: #2a2640; --d-edge: 2px solid #07060b; --d-drop: 2px 2px 0 #07060b; }
 :root[data-mode="light"] .look-opt[data-demo="arcade"] { --d-rail: #3f5bff; --d-side: #ffd93b; --d-main: #fffcf2; --d-ink: #15131a; --d-accent: #ffffff; --d-box: #ffffff; --d-head: #ffffff; --d-edge: 2px solid #15131a; --d-drop: 2px 2px 0 #15131a; }
+.look-opt[data-demo="sunset"] { --d-rail: #0e061e; --d-side: #1e1136; --d-main: linear-gradient(180deg, #1b0b33, #3a1242 70%, #7a2a4a); --d-ink: #bdabd9; --d-line: #3d2763; --d-accent: linear-gradient(100deg, #ff5fae, #ffc24a); --d-box: #22133c; }
+:root[data-mode="light"] .look-opt[data-demo="sunset"] { --d-rail: #ffdbc7; --d-side: #ffe8d6; --d-main: linear-gradient(180deg, #ffe9f1, #fff4ea 55%, #ffd2ac); --d-ink: #6b4a77; --d-line: #efc3aa; --d-accent: linear-gradient(100deg, #ff5fae, #ffc24a); --d-box: #fffaf5; }
 .theme-toggle { position: fixed; z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
 .theme-toggle:hover { border-color: var(--dim); }
 

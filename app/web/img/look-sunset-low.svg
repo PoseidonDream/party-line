@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset=".5" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ff4fa8"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".95" r=".6"><stop offset="0" stop-color="#ff7a59" stop-opacity=".5"/><stop offset=".6" stop-color="#ff4fa8" stop-opacity=".16"/><stop offset="1" stop-color="#ff4fa8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4fa8" stop-opacity=".5"/><stop offset="1" stop-color="#ff4fa8" stop-opacity="0"/></linearGradient>
+    <mask id="cut"><rect width="1600" height="260" fill="#fff"/><g fill="#000"><rect x="560" y="166" width="480" height="5"/><rect x="560" y="184" width="480" height="7"/><rect x="560" y="203" width="480" height="9"/><rect x="560" y="219" width="480" height="60"/></g></mask>
+  </defs>
+  <rect width="1600" height="260" fill="url(#glow)"/>
+  <circle cx="800" cy="232" r="112" fill="url(#sun)" mask="url(#cut)"/>
+  <rect x="0" y="218" width="1600" height="42" fill="url(#sea)"/>
+  <g fill="#0d061c">
+    <rect x="0" y="214" width="1600" height="5"/>
+    <rect x="250" y="170" width="52" height="48"/><rect x="316" y="170" width="52" height="48"/><rect x="372" y="170" width="34" height="48"/><rect x="420" y="194" width="60" height="24"/><rect x="482" y="188" width="52" height="30"/><rect x="538" y="170" width="26" height="48"/><rect x="566" y="180" width="60" height="38"/><rect x="640" y="196" width="60" height="22"/><rect x="704" y="204" width="60" height="14"/><rect x="766" y="204" width="26" height="14"/><rect x="796" y="196" width="34" height="22"/><rect x="832" y="200" width="52" height="18"/><rect x="898" y="204" width="60" height="14"/><rect x="962" y="200" width="40" height="18"/><rect x="1004" y="200" width="26" height="18"/><rect x="1038" y="170" width="52" height="48"/><rect x="1092" y="188" width="40" height="30"/><rect x="1136" y="188" width="60" height="30"/><rect x="1198" y="170" width="26" height="48"/><rect x="1226" y="200" width="52" height="18"/><rect x="1286" y="200" width="52" height="18"/><rect x="1340" y="194" width="26" height="24"/>
+    <path d="M92,260 Q99,214 106,176 L110,176 Q105,218 100,260 Z"/>
+    <path transform="translate(108,176) rotate(-168) scale(0.40)" d="M0,0 Q68,-46 150,25 Q75,-26 0,10 Z"/>
+    <path transform="translate(108,176) rotate(-140) scale(0.40)" d="M0,0 Q76,-50 170,28 Q85,-28 0,11 Z"/>
+    <path transform="translate(108,176) rotate(-112) scale(0.40)" d="M0,0 Q68,-44 150,24 Q75,-24 0,10 Z"/>
+    <path transform="translate(108,176) rotate(-80) scale(0.40)" d="M0,0 Q63,-40 140,22 Q70,-21 0,10 Z"/>
+    <path transform="translate(108,176) rotate(-50) scale(0.40)" d="M0,0 Q74,-48 165,26 Q82,-26 0,11 Z"/>
+    <path transform="translate(108,176) rotate(-22) scale(0.40)" d="M0,0 Q79,-54 175,30 Q88,-32 0,11 Z"/>
+    <path transform="translate(108,176) rotate(8) scale(0.40)" d="M0,0 Q68,-50 150,28 Q75,-30 0,10 Z"/>
+    <path transform="translate(108,176) rotate(196) scale(0.40)" d="M0,0 Q54,-40 120,22 Q60,-22 0,9 Z"/>
+    <path d="M173,260 Q174,227 167,200 L170,200 Q178,230 180,260 Z"/>
+    <path transform="translate(168,200) rotate(348) scale(0.32)" d="M0,0 Q68,-46 150,25 Q75,-26 0,10 Z"/>
+    <path transform="translate(168,200) rotate(320) scale(0.32)" d="M0,0 Q76,-50 170,28 Q85,-28 0,11 Z"/>
+    <path transform="translate(168,200) rotate(292) scale(0.32)" d="M0,0 Q68,-44 150,24 Q75,-24 0,10 Z"/>
+    <path transform="translate(168,200) rotate(260) scale(0.32)" d="M0,0 Q63,-40 140,22 Q70,-21 0,10 Z"/>
+    <path transform="translate(168,200) rotate(230) scale(0.32)" d="M0,0 Q74,-48 165,26 Q82,-26 0,11 Z"/>
+    <path transform="translate(168,200) rotate(202) scale(0.32)" d="M0,0 Q79,-54 175,30 Q88,-32 0,11 Z"/>
+    <path transform="translate(168,200) rotate(172) scale(0.32)" d="M0,0 Q68,-50 150,28 Q75,-30 0,10 Z"/>
+    <path transform="translate(168,200) rotate(-16) scale(0.32)" d="M0,0 Q54,-40 120,22 Q60,-22 0,9 Z"/>
+    <path d="M1489,260 Q1489,172 1468,100 L1474,100 Q1498,180 1502,260 Z"/>
+    <path transform="translate(1471,100) rotate(348) scale(0.66)" d="M0,0 Q68,-46 150,25 Q75,-26 0,10 Z"/>
+    <path transform="translate(1471,100) rotate(320) scale(0.66)" d="M0,0 Q76,-50 170,28 Q85,-28 0,11 Z"/>
+    <path transform="translate(1471,100) rotate(292) scale(0.66)" d="M0,0 Q68,-44 150,24 Q75,-24 0,10 Z"/>
+    <path transform="translate(1471,100) rotate(260) scale(0.66)" d="M0,0 Q63,-40 140,22 Q70,-21 0,10 Z"/>
+    <path transform="translate(1471,100) rotate(230) scale(0.66)" d="M0,0 Q74,-48 165,26 Q82,-26 0,11 Z"/>
+    <path transform="translate(1471,100) rotate(202) scale(0.66)" d="M0,0 Q79,-54 175,30 Q88,-32 0,11 Z"/>
+    <path transform="translate(1471,100) rotate(172) scale(0.66)" d="M0,0 Q68,-50 150,28 Q75,-30 0,10 Z"/>
+    <path transform="translate(1471,100) rotate(-16) scale(0.66)" d="M0,0 Q54,-40 120,22 Q60,-22 0,9 Z"/>
+    <path d="M1396,260 Q1403,205 1410,160 L1414,160 Q1410,210 1405,260 Z"/>
+    <path transform="translate(1412,160) rotate(-168) scale(0.48)" d="M0,0 Q68,-46 150,25 Q75,-26 0,10 Z"/>
+    <path transform="translate(1412,160) rotate(-140) scale(0.48)" d="M0,0 Q76,-50 170,28 Q85,-28 0,11 Z"/>
+    <path transform="translate(1412,160) rotate(-112) scale(0.48)" d="M0,0 Q68,-44 150,24 Q75,-24 0,10 Z"/>
+    <path transform="translate(1412,160) rotate(-80) scale(0.48)" d="M0,0 Q63,-40 140,22 Q70,-21 0,10 Z"/>
+    <path transform="translate(1412,160) rotate(-50) scale(0.48)" d="M0,0 Q74,-48 165,26 Q82,-26 0,11 Z"/>
+    <path transform="translate(1412,160) rotate(-22) scale(0.48)" d="M0,0 Q79,-54 175,30 Q88,-32 0,11 Z"/>
+    <path transform="translate(1412,160) rotate(8) scale(0.48)" d="M0,0 Q68,-50 150,28 Q75,-30 0,10 Z"/>
+    <path transform="translate(1412,160) rotate(196) scale(0.48)" d="M0,0 Q54,-40 120,22 Q60,-22 0,9 Z"/>
+  </g>
+</svg>

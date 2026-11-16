@@ -2,6 +2,9 @@
    Add a new entry at the top with the next id; everyone sees it once (the server remembers, so not again on
    their other devices). New accounts skip notes from before they joined. */
 export const NEWS = [
+  { id: 19, items: [
+    ['🌴', 'A new look: Sunset', 'Neon dusk on the coast, in pink and orange light, with palm trees on the sign-in screen. Settings → Look.'],
+  ] },
   { id: 18, items: [
     ['🎨', 'Choose your look', 'Three looks to pick from: Classic, Paper (warm and calm) and Arcade (bright and bold). Each has a dark and a light side. Settings → Look.'],
   ] },

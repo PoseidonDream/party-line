@@ -21,7 +21,7 @@ export default async function (ok) {
 
     await p.click('#setBtn'); await p.click('#settings [data-settab="look"]');
     const choices = await p.evaluate(() => [...document.querySelectorAll('input[name="look"]')].map((r) => `${r.value}${r.checked ? '*' : ''}`).join(' '));
-    ok(`Settings → Look offers three looks, Classic first and chosen (${choices})`, choices === 'classic* paper arcade');
+    ok(`Settings → Look offers four looks, Classic first and chosen (${choices})`, choices === 'classic* paper arcade sunset');
     const classic = await look();
 
     await pick('look', 'paper');
@@ -46,6 +46,13 @@ export default async function (ok) {
     await pick('theme', 'dark');
     const night = await look();
     ok('…with a dark side too', night.bg === 'rgb(29, 26, 44)' && night.side === 'rgb(58, 42, 138)');
+
+    await pick('look', 'sunset');
+    const sunset = await look();
+    ok(`Sunset: a violet night with pink light (accent ${sunset.lamp})`, sunset.attr === 'sunset' && sunset.lamp === '#ff4fa8' && sunset.saved === 'sunset' && await p.evaluate(() => getComputedStyle(document.body).backgroundImage.includes('gradient')));
+    await pick('theme', 'light');
+    ok('…and a golden-hour side by day', (await look()).lamp === '#d81b74');
+    await pick('look', 'arcade'); await pick('theme', 'dark');
 
     // Before the page draws: reload with the app's code held back
     let release; const held = new Promise((r) => { release = r; });

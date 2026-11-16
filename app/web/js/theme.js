@@ -5,5 +5,5 @@ try {
   if (!t || (t === 'system' && !s.themeV)) t = 'dark';
   if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
   if (s.accent && s.accent !== 'amber') document.documentElement.dataset.accent = s.accent;
-  if (s.look === 'paper' || s.look === 'arcade') document.documentElement.dataset.look = s.look;
+  if (s.look === 'paper' || s.look === 'arcade' || s.look === 'sunset') document.documentElement.dataset.look = s.look;
 } catch (e) { document.documentElement.dataset.theme = 'dark'; }

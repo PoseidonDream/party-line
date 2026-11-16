@@ -31,7 +31,7 @@ export default async function (ok) {
       }
       await v.close();
     }
-    for (const [look, theme] of [['paper', 'dark'], ['paper', 'light'], ['arcade', 'dark'], ['arcade', 'light']]) {   // the sign-in screen in the other looks
+    for (const [look, theme] of [['paper', 'dark'], ['paper', 'light'], ['arcade', 'dark'], ['arcade', 'light'], ['sunset', 'dark'], ['sunset', 'light']]) {   // the sign-in screen in the other looks
       const ctx = await browser.newContext({ reducedMotion: 'reduce' });
       await ctx.addInitScript(([look, theme]) => localStorage.setItem('pl:settings', JSON.stringify({ look, theme, themeV: 2 })), [look, theme]);
       const v = await ctx.newPage();
@@ -44,7 +44,7 @@ export default async function (ok) {
     ok(`the welcome page, sign-in screen, cookie notice and policy pages have no accessibility problems${early.length ? ': ' + early.slice(0, 6).join(' | ') : ''}`, !early.length);
 
     // Every look (Settings → Look), dark and light: the same screens, the same checks (text contrast above all)
-    for (const [look, theme, who] of [['classic', 'dark', 'Poseidon'], ['classic', 'light', 'Lale'], ['paper', 'dark', 'Pinar'], ['paper', 'light', 'Pelin'], ['arcade', 'dark', 'Arda'], ['arcade', 'light', 'Aras']]) {
+    for (const [look, theme, who] of [['classic', 'dark', 'Poseidon'], ['classic', 'light', 'Lale'], ['paper', 'dark', 'Pinar'], ['paper', 'light', 'Pelin'], ['arcade', 'dark', 'Arda'], ['arcade', 'light', 'Aras'], ['sunset', 'dark', 'Selin'], ['sunset', 'light', 'Sarp']]) {
       const a = await signUp(browser, srv.url, who), lead = look === 'classic' && theme === 'dark';   // (the keyboard checks run once)
       if (!lead) {
         await a.evaluate(([look, theme]) => { const s = JSON.parse(localStorage.getItem('pl:settings') || '{}'); s.theme = theme; s.look = look; localStorage.setItem('pl:settings', JSON.stringify(s)); }, [look, theme]);
