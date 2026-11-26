@@ -1,4 +1,4 @@
-/* Even volumes: a friend whose mic is quiet comes through a bit louder, a loud one a bit softer (at most 2× or ½),
+/* Even volumes: a friend whose mic is quiet comes through a bit louder, a loud one a bit softer (at most 2.5× or 0.6×),
    learned while they talk, on top of the volume you set. The test microphones play a recorded voice
    (fixtures/voice.wav). */
 import path from 'node:path';
@@ -20,11 +20,11 @@ export default async function (ok) {
     await setBoraMic(0.15);
     for (let i = 0; i < 80 && (await gainForBora()) <= 1.3; i++) await a.waitForTimeout(500);
     const up = await gainForBora();
-    ok(`a friend with a quiet mic is turned up for you (×${up})`, up > 1.3 && up <= 2);
+    ok(`a friend with a quiet mic is turned up for you (×${up})`, up > 1.3 && up <= 2.5);
     await setBoraMic(3);
     for (let i = 0; i < 100 && (await gainForBora()) >= 0.9; i++) await a.waitForTimeout(500);
     const down = await gainForBora();
-    ok(`…and a loud one turned down (×${down}), never below half`, down < 0.9 && down >= 0.5);
+    ok(`…and a loud one turned down (×${down}), never below 0.6`, down < 0.9 && down >= 0.6);
     // The volume slides there over a fraction of a second (no jumps): a busy machine can take a little longer.
     const volNow = () => a.evaluate(async () => { const V = await import('/js/voice.js'); return (await V.diagnostics()).peers[0].audioEl.volume; });
     let vol = await volNow();

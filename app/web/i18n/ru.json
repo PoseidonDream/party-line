@@ -58,7 +58,7 @@
 "1 use": "1 раз",
 "1. In your authenticator app, add an account and scan this code:": "1. В приложении-аутентификаторе добавь аккаунт и отсканируй этот код:",
 "10 uses": "10 раз",
-"100% is their normal level. Up to 150% makes a quiet friend louder, only for you.": "100% — обычная громкость. До 150% делает тихого друга громче, только для тебя.",
+"100% is their normal level. Up to 400% makes a quiet friend louder, only for you.": "100% — обычная громкость. До 400% делает тихого друга громче, только для тебя.",
 "1080p at 15 fps. Best for code, slides and documents.": "1080p, 15 кадров/с. Лучше для кода, слайдов и документов.",
 "15 min": "15 мин",
 "2 hours": "2 часа",
@@ -1333,5 +1333,7 @@
 "Sunset": "Закат",
 "Neon dusk on the coast": "Неоновый вечер на побережье",
 "A new look: Sunset": "Новый стиль: Закат",
-"Neon dusk on the coast, in pink and orange light, with palm trees on the sign-in screen. Settings → Look.": "Неоновый вечер на побережье: розовый и оранжевый свет и пальмы на экране входа. Настройки → Вид."
+"Neon dusk on the coast, in pink and orange light, with palm trees on the sign-in screen. Settings → Look.": "Неоновый вечер на побережье: розовый и оранжевый свет и пальмы на экране входа. Настройки → Вид.",
+"Turn friends up more": "Делайте друзей громче",
+"A friend’s volume (and Everyone’s volume) now goes up to 400%, and turning someone up really makes them louder. Even volumes no longer turns down friends whose microphone is normal.": "Громкость друга (и громкость для всех) теперь доходит до 400%, и прибавленный звук действительно громче. Выравнивание громкости больше не приглушает друзей с обычным микрофоном."
 }

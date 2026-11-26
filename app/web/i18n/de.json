@@ -58,7 +58,7 @@
 "1 use": "1 Mal",
 "1. In your authenticator app, add an account and scan this code:": "1. Füge in deiner Authenticator-App ein Konto hinzu und scanne diesen Code:",
 "10 uses": "10 Mal",
-"100% is their normal level. Up to 150% makes a quiet friend louder, only for you.": "100 % ist die normale Lautstärke. Bis zu 150 % machen einen leisen Freund lauter, nur für dich.",
+"100% is their normal level. Up to 400% makes a quiet friend louder, only for you.": "100 % ist die normale Lautstärke. Bis zu 400 % machen einen leisen Freund lauter, nur für dich.",
 "1080p at 15 fps. Best for code, slides and documents.": "1080p mit 15 fps. Am besten für Code, Folien und Dokumente.",
 "15 min": "15 Min.",
 "2 hours": "2 Stunden",
@@ -1333,5 +1333,7 @@
 "Sunset": "Sunset",
 "Neon dusk on the coast": "Neon-Abend an der Küste",
 "A new look: Sunset": "Ein neues Aussehen: Sunset",
-"Neon dusk on the coast, in pink and orange light, with palm trees on the sign-in screen. Settings → Look.": "Neon-Abend an der Küste, in rosa und orangem Licht, mit Palmen auf dem Anmeldebildschirm. Einstellungen → Aussehen."
+"Neon dusk on the coast, in pink and orange light, with palm trees on the sign-in screen. Settings → Look.": "Neon-Abend an der Küste, in rosa und orangem Licht, mit Palmen auf dem Anmeldebildschirm. Einstellungen → Aussehen.",
+"Turn friends up more": "Freunde lauter stellen",
+"A friend’s volume (and Everyone’s volume) now goes up to 400%, and turning someone up really makes them louder. Even volumes no longer turns down friends whose microphone is normal.": "Die Lautstärke eines Freundes (und die Lautstärke für alle) geht jetzt bis 400 %, und lauter stellen macht jemanden wirklich lauter. Gleiche Lautstärke dreht Freunde mit normalem Mikrofon nicht mehr leiser."
 }

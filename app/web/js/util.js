@@ -3,8 +3,10 @@ import { store } from './net.js';
 
 export const $ = (s) => document.querySelector(s);
 export const iconSvg = (name) => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-export const MAX_LEVEL = 1.5;   // every volume slider goes up to 150%
+export const MAX_LEVEL = 1.5;   // your microphone goes up to 150%
 export const clampLevel = (v) => Math.max(0, Math.min(MAX_LEVEL, Number.isFinite(+v) ? +v : 1));
+export const MAX_LISTEN = 4;   // what you hear (one friend, or everyone) goes up to 400%
+export const clampListen = (v) => Math.max(0, Math.min(MAX_LISTEN, Number.isFinite(+v) ? +v : 1));
 
 export const settings = Object.assign(
   { noiseMode: 'on', ptt: false, quality: 'motion', micId: '', speakerId: '', inputVol: 1, outputVol: 1, notify: false, theme: 'dark', musicVolume: 60 },
@@ -17,7 +19,7 @@ if (!['amber', 'cyan', 'violet', 'green', 'pink', 'white'].includes(settings.acc
 if (!['classic', 'paper', 'arcade', 'sunset'].includes(settings.look)) settings.look = 'classic';
 // Party Line went black: "match my device" from before becomes dark once (people can switch back in Settings).
 if (!settings.themeV) { if (settings.theme === 'system') settings.theme = 'dark'; settings.themeV = 2; }
-settings.inputVol = clampLevel(settings.inputVol); settings.outputVol = clampLevel(settings.outputVol);
+settings.inputVol = clampLevel(settings.inputVol); settings.outputVol = clampListen(settings.outputVol);
 export const saveSettings = () => store.set('settings', settings);
 export const friendVols = store.get('vols', {}) || {};   // per-person volume, by user id
 export const saveVols = () => store.set('vols', friendVols);

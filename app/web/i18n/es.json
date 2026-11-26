@@ -58,7 +58,7 @@
 "1 use": "1 uso",
 "1. In your authenticator app, add an account and scan this code:": "1. En tu app de autenticación, añade una cuenta y escanea este código:",
 "10 uses": "10 usos",
-"100% is their normal level. Up to 150% makes a quiet friend louder, only for you.": "100 % es su nivel normal. Hasta 150 % sube a un amigo que se oye bajo, solo para ti.",
+"100% is their normal level. Up to 400% makes a quiet friend louder, only for you.": "100 % es su nivel normal. Hasta 400 % sube a un amigo que se oye bajo, solo para ti.",
 "1080p at 15 fps. Best for code, slides and documents.": "1080p a 15 fps. Lo mejor para código, diapositivas y documentos.",
 "15 min": "15 min",
 "2 hours": "2 horas",
@@ -1333,5 +1333,7 @@
 "Sunset": "Atardecer",
 "Neon dusk on the coast": "Neón al anochecer en la costa",
 "A new look: Sunset": "Un estilo nuevo: Atardecer",
-"Neon dusk on the coast, in pink and orange light, with palm trees on the sign-in screen. Settings → Look.": "Neón al anochecer en la costa, con luz rosa y naranja y palmeras en la pantalla de inicio de sesión. Ajustes → Apariencia."
+"Neon dusk on the coast, in pink and orange light, with palm trees on the sign-in screen. Settings → Look.": "Neón al anochecer en la costa, con luz rosa y naranja y palmeras en la pantalla de inicio de sesión. Ajustes → Apariencia.",
+"Turn friends up more": "Sube más a tus amigos",
+"A friend’s volume (and Everyone’s volume) now goes up to 400%, and turning someone up really makes them louder. Even volumes no longer turns down friends whose microphone is normal.": "El volumen de un amigo (y el volumen de todos) ahora llega al 400 %, y subir a alguien de verdad lo hace sonar más fuerte. El volumen igualado ya no baja a los amigos con un micrófono normal."
 }

@@ -58,7 +58,7 @@
 "1 use": "1 kullanım",
 "1. In your authenticator app, add an account and scan this code:": "1. Doğrulama uygulamanda bir hesap ekle ve bu kodu tara:",
 "10 uses": "10 kullanım",
-"100% is their normal level. Up to 150% makes a quiet friend louder, only for you.": "%100 normal seviyesidir. %150’ye kadar sessiz bir arkadaşı sadece senin için yükseltir.",
+"100% is their normal level. Up to 400% makes a quiet friend louder, only for you.": "%100 normal seviyesidir. %400’e kadar sessiz bir arkadaşı sadece senin için yükseltir.",
 "1080p at 15 fps. Best for code, slides and documents.": "15 fps’de 1080p. Kod, slayt ve belgeler için en iyisi.",
 "15 min": "15 dk",
 "2 hours": "2 saat",
@@ -1333,5 +1333,7 @@
 "Sunset": "Gün batımı",
 "Neon dusk on the coast": "Sahilde neon akşamı",
 "A new look: Sunset": "Yeni görünüm: Gün batımı",
-"Neon dusk on the coast, in pink and orange light, with palm trees on the sign-in screen. Settings → Look.": "Sahilde neon akşamı: pembe ve turuncu ışık, giriş ekranında palmiyeler. Ayarlar → Görünüm."
+"Neon dusk on the coast, in pink and orange light, with palm trees on the sign-in screen. Settings → Look.": "Sahilde neon akşamı: pembe ve turuncu ışık, giriş ekranında palmiyeler. Ayarlar → Görünüm.",
+"Turn friends up more": "Arkadaşlarının sesini daha çok aç",
+"A friend’s volume (and Everyone’s volume) now goes up to 400%, and turning someone up really makes them louder. Even volumes no longer turns down friends whose microphone is normal.": "Bir arkadaşın sesi (ve herkesin sesi) artık %400’e kadar çıkıyor ve birinin sesini açınca gerçekten daha yüksek duyuluyor. Dengeli ses, mikrofonu normal olan arkadaşların sesini artık kısmıyor."
 }

@@ -973,7 +973,7 @@
           </div>
           <div class="level">
             <div class="level-head"><label for="outVol">Everyone's volume</label><output id="outVolOut" for="outVol">100%</output></div>
-            <input type="range" id="outVol" min="0" max="150" step="1" list="volTicks">
+            <input type="range" id="outVol" min="0" max="400" step="5" list="listenTicks">
             <small>How loud you hear everyone. To change one friend, click their tile in a voice channel.</small>
           </div>
         </fieldset>
@@ -1105,6 +1105,7 @@
 </dialog>
 
 <datalist id="volTicks"><option value="0"></option><option value="100"></option><option value="150"></option></datalist>
+<datalist id="listenTicks"><option value="0"></option><option value="100"></option><option value="200"></option><option value="300"></option><option value="400"></option></datalist>
 <div class="popover sound-pop" id="soundPop" role="dialog" aria-label="Soundboard" hidden>
   <div class="sound-head"><div><b>Soundboard</b><small>Everyone in your voice channel hears it</small></div><button type="button" class="btn small" id="soundKeysBtn" aria-pressed="false" title="Give sounds keyboard shortcuts">⌨<span>Keys</span></button></div>
   <p class="hint sound-keys-hint" id="soundKeysHint" hidden></p>
@@ -1156,8 +1157,8 @@
   <div class="pop-badges" id="popBadges" hidden></div>
   <div class="level" id="popVolBox">
     <div class="level-head"><label for="volRange">Volume</label><output id="volOut" for="volRange">100%</output></div>
-    <input type="range" id="volRange" min="0" max="150" step="1" list="volTicks">
-    <small>100% is their normal level. Up to 150% makes a quiet friend louder, only for you.</small>
+    <input type="range" id="volRange" min="0" max="400" step="5" list="listenTicks">
+    <small>100% is their normal level. Up to 400% makes a quiet friend louder, only for you.</small>
     <div class="pop-actions">
       <label class="check"><input type="checkbox" id="volMute"><span><b>Mute for me</b></span></label>
       <button type="button" class="btn small" id="volReset">Reset</button>

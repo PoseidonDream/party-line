@@ -1,7 +1,7 @@
 /* Party Line app: sign in, servers and channels, chat, friends and private chats, voice and screen sharing. */
 import { api, upload, live, store, setToken, hasToken, absUrl } from './net.js';
 import { latestNews, unseenNews } from './news.js';
-import { $, iconSvg, settings, saveSettings, friendVols, saveVols, clampLevel, hue, initials, toast, chime, level, fmtTime, fmtDay, fmtSize, locale } from './util.js';
+import { $, iconSvg, settings, saveSettings, friendVols, saveVols, clampLevel, clampListen, hue, initials, toast, chime, level, fmtTime, fmtDay, fmtSize, locale } from './util.js';
 import * as Voice from './voice.js';
 import { initDev, openDev, log, backupOnOpen } from './dev.js';
 import { initMusic, updateMusic, listening, musicPlaying, listenAgain } from './music.js';
@@ -2495,7 +2495,7 @@ function openUserPop(id, anchor) {
   $('#popVolBox').hidden = !sameVoice;
   if (sameVoice) {
     const pref = Voice.peerPrefs(id);
-    $('#volRange').value = Math.round(clampLevel(pref.vol) * 100);
+    $('#volRange').value = Math.round(clampListen(pref.vol) * 100);
     $('#volOut').textContent = `${$('#volRange').value}%`;
     $('#volMute').checked = !!pref.mute;
   }
@@ -3708,7 +3708,7 @@ $('#setCam').addEventListener('change', async (e) => {
 });
 $('#setSpeaker').addEventListener('change', (e) => { settings.speakerId = e.target.value; saveSettings(); Voice.applySpeaker(); });
 $('#inVol').addEventListener('input', (e) => { $('#inVolOut').textContent = `${e.target.value}%`; Voice.setInputVol(e.target.value / 100); });
-$('#outVol').addEventListener('input', (e) => { $('#outVolOut').textContent = `${e.target.value}%`; settings.outputVol = clampLevel(e.target.value / 100); saveSettings(); Voice.applyAllVolumes(); });
+$('#outVol').addEventListener('input', (e) => { $('#outVolOut').textContent = `${e.target.value}%`; settings.outputVol = clampListen(e.target.value / 100); saveSettings(); Voice.applyAllVolumes(); });
 $('#setNoise').addEventListener('change', (e) => Voice.setNoiseMode(e.target.checked ? 'on' : 'off').then(renderUserArea));
 document.querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener('change', () => setTheme(r.value)));
 document.querySelectorAll('input[name="look"]').forEach((r) => r.addEventListener('change', () => { settings.look = r.value; saveSettings(); applyTheme(); track('theme'); }));

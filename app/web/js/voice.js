@@ -1,7 +1,7 @@
 /* Voice and screen sharing. Everyone in a voice channel connects directly to everyone else (WebRTC);
    the server only passes the handshakes along. The microphone runs through an optional noise filter. */
 import { api, live, absUrl } from './net.js';
-import { settings, saveSettings, friendVols, clampLevel, audioCtx, makeAnalyser, level, toast } from './util.js';
+import { settings, saveSettings, friendVols, clampLevel, clampListen, audioCtx, makeAnalyser, level, toast } from './util.js';
 import { log } from './dev.js';
 
 export const V = {
@@ -522,17 +522,25 @@ function setRemoteAudio(p, stream) {
   applyVolume(p);
   hooks.change();
 }
+/* Friends turned up above 100% play through a limiter: it only catches the peaks that would otherwise clip (above
+   -3 dB), so the rest of their voice really gets louder. The browser's compressor adds its own make-up gain, which
+   pushed peaks past the top and crackled: the gain after it takes that back off. Measured (tests/volume.test.mjs):
+   a quiet friend at 400% is about 13 dB louder, and peaks stay under 0 dB. */
 let outBus = null;
 function bus() {
   if (!outBus) {
-    const c = audioCtx();
-    outBus = c.createDynamicsCompressor();
-    outBus.threshold.value = -6; outBus.knee.value = 6; outBus.ratio.value = 12; outBus.attack.value = 0.003; outBus.release.value = 0.2;
-    outBus.connect(c.destination);
+    const c = audioCtx(), lim = c.createDynamicsCompressor(), trim = c.createGain();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
+    trim.gain.value = 10 ** (-1.7 / 20);   // the compressor's make-up gain for these settings
+    lim.connect(trim); trim.connect(c.destination);
     if (settings.speakerId && typeof c.setSinkId === 'function') c.setSinkId(settings.speakerId).catch(() => {});
+    outBus = lim;
   }
   return outBus;
 }
+// How much a level above 100% boosts: a little extra on the way up to 150% (as loud as the old limiter there, so
+// nobody's 150% gets quieter), the same steepness after that.
+const boostGain = (v) => v * (1 + 0.22 * Math.min(1, Math.max(0, v - 1) / 0.5));
 export const peerPrefs = (id) => friendVols[id] || { vol: 1, mute: false };
 // Small changes (even volumes) slide over a fraction of a second instead of stepping; muting and big jumps are instant.
 // The talking loop (every 60 ms) moves it along (stepVolume), so there are no extra timers.
@@ -546,10 +554,11 @@ function stepVolume(p) {
   if (Math.abs(d) <= 0.03) { p.audioEl.volume = p.volTarget; p.volTarget = null; } else p.audioEl.volume += Math.sign(d) * 0.03;
 }
 // Up to 100% a person plays through a normal audio element. Above that their voice goes through a gain node and a limiter.
+// Even volumes never turns down a friend you turned up yourself.
 function applyVolume(p) {
   if (!p.audioEl) return;
-  const pref = peerPrefs(p.id);
-  const v = V.deafened || pref.mute ? 0 : clampLevel(pref.vol) * settings.outputVol * (p.autoGain || 1);
+  const pref = peerPrefs(p.id), vol = clampListen(pref.vol), auto = vol > 1 ? Math.max(1, p.autoGain || 1) : (p.autoGain || 1);
+  const v = V.deafened || pref.mute ? 0 : vol * settings.outputVol * auto;
   // Switch paths with some room either side of 100% (in at 105%, out below 90%), so a level hovering around 100%
   // (even volumes moves it in small steps) doesn't flip back and forth with a click each time.
   const boost = !!p.source && v > 0 && (p.gain ? v >= 0.9 : v > 1.05);
@@ -559,8 +568,8 @@ function applyVolume(p) {
     p.audioEl.muted = false; glideVolume(p, Math.min(1, v));
   } else {
     const c = audioCtx();
-    if (!p.gain) { p.gain = c.createGain(); p.gain.gain.value = v; p.source.connect(p.gain); p.gain.connect(bus()); }
-    else p.gain.gain.setTargetAtTime(v, c.currentTime, 0.08);   // glide, no zipper noise
+    if (!p.gain) { p.gain = c.createGain(); p.gain.gain.value = boostGain(v); p.source.connect(p.gain); p.gain.connect(bus()); }
+    else p.gain.gain.setTargetAtTime(boostGain(v), c.currentTime, 0.08);   // glide, no zipper noise
     p.audioEl.muted = true; p.volTarget = null;
   }
 }
@@ -572,15 +581,21 @@ export function applySpeaker() {
 export function unlockAudio() { for (const p of V.peers.values()) if (p.audioEl) p.audioEl.play().catch(() => {}); audioCtx(); }
 
 /* Even volumes: while a friend talks, their usual loudness is learned (slowly, over a few seconds of speech), and their
-   volume is nudged toward the same level for everyone, at most twice as loud or half as loud. It works on top of the
+   volume is nudged toward the same level for everyone, at most 2.5× as loud or 0.6× as loud. It works on top of the
    volume you set for them, so quiet friends get a bit louder and loud ones a bit softer without touching a slider. */
-const EVEN_TARGET = 0.08;
+// The level a friend with a normal microphone settles at (measured: about 0.12 while talking), so they're left as they
+// are; it used to be 0.08, which turned almost everyone down to about 78%. It keeps moving until it's close to where it
+// wants to be (it used to stop short of that).
+const EVEN_TARGET = 0.12;
 export function evenOut(p, lv) {
-  p.loud = p.loud ? p.loud * 0.985 + lv * 0.015 : lv;
   p.heard = (p.heard || 0) + 1;
-  if (p.heard < 30) return;   // about 2 seconds of talking first
-  const want = Math.min(2, Math.max(0.5, EVEN_TARGET / p.loud)), g = p.autoGain || 1, next = g + (want - g) * 0.08;
-  if (Math.abs(next - g) / g > 0.03) { p.autoGain = next; applyVolume(p); }
+  p.loud = p.loud == null ? lv : p.loud + (lv - p.loud) * 0.015;   // a slow moving average (about 4 s of talking)
+  // About 15 seconds of talking first: a friend's microphone starts loud and settles while their browser adjusts it
+  if (p.heard < 250) return;
+  let want = Math.min(2.5, Math.max(0.6, EVEN_TARGET / p.loud));
+  if (want > 0.7 && want < 1.4) want = 1;   // within about 3 dB of normal: left alone (it's for friends who are clearly too quiet or too loud)
+  const g = p.autoGain || 1;
+  if (Math.abs(want - g) / g > 0.04) { p.autoGain = g + (want - g) * 0.08; applyVolume(p); }
 }
 /* Echo warning: if your speakers reach your microphone, friends hear themselves a moment later. Every 60 ms this notes
    how loud friends are (what you hear) and how loud your microphone is (what you send, after the filters). When your
