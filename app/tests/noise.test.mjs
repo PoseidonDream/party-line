@@ -60,10 +60,17 @@ export default async function (ok) {
       if (chain.includes('lowcut')) nodes.push(...V.lowCut(ctx));
       await ctx.audioWorklet.addModule('/vendor/gtcrn-worklet.js');
       const wasmBinary = await (await fetch('/vendor/gtcrn.wasm')).arrayBuffer();
-      nodes.push(new AudioWorkletNode(ctx, '@sapphi-red/web-noise-suppressor/gtcrn', { outputChannelCount: [1], processorOptions: { maxChannels: 1, wasmBinary } }));
-      if (chain.includes('gate')) { await ctx.audioWorklet.addModule('/gate-worklet.js'); nodes.push(new AudioWorkletNode(ctx, 'pl-voice-gate', { outputChannelCount: [1] })); }
-      for (let i = 1; i < nodes.length; i++) nodes[i - 1].connect(nodes[i]);
-      const src = ctx.createBufferSource(); src.buffer = mix; src.connect(nodes[0]); nodes[nodes.length - 1].connect(ctx.destination); src.start(PAD / sr);
+      const model = new AudioWorkletNode(ctx, '@sapphi-red/web-noise-suppressor/gtcrn', { outputChannelCount: [1], processorOptions: { maxChannels: 1, wasmBinary } });
+      const src = ctx.createBufferSource(); src.buffer = mix;
+      let last = src; for (const nd of nodes) { last.connect(nd); last = nd; }
+      const feed = last; feed.connect(model); last = model;
+      if (chain.includes('air')) {   // the voice's upper range back on top, as in the app (voice.js)
+        await ctx.audioWorklet.addModule('/air-worklet.js');
+        const air = new AudioWorkletNode(ctx, 'pl-air', { numberOfInputs: 2, outputChannelCount: [1] }), d = ctx.createDelay(0.1); d.delayTime.value = 1522 / 48000;
+        feed.connect(d); d.connect(air, 0, 1); model.connect(air, 0, 0); last = air;
+      }
+      if (chain.includes('gate')) { await ctx.audioWorklet.addModule('/gate-worklet.js'); const gt = new AudioWorkletNode(ctx, 'pl-voice-gate', { outputChannelCount: [1] }); last.connect(gt); last = gt; }
+      last.connect(ctx.destination); src.start(PAD / sr);
       ctx.suspend(256 / sr).then(() => setTimeout(() => ctx.resume(), 3000));   // the model loads
       const out = (await ctx.startRendering()).getChannelData(0).subarray(PAD);
       // the reference: the clean voice, through the same low cut (what it takes from a voice is inaudible, and its
@@ -84,10 +91,48 @@ export default async function (ok) {
       let se = 0, ee = 0; for (let i = 0; i < n; i++) if (talk[i]) { const tv = (dot / rr) * ref[i]; se += tv * tv; ee += (y[i] - tv) ** 2; }
       return { musicDrop: db(rms(y, (i) => !talk[i])) - db(rms(m, (i) => !talk[i])), voiceKept: db(rms(y, (i) => talk[i])) - db(vr), clean: 10 * Math.log10(se / ee), lagMs: lag / 48 };
     }, [VOICE, chain]);
-    const before = await measure([]), r = await measure(['lowcut', 'gate']);
+    const before = await measure([]), r = await measure(['lowcut', 'air', 'gate']);
     ok(`music between sentences drops by more than 30 dB (${r.musicDrop.toFixed(1)} dB; the model alone: ${before.musicDrop.toFixed(1)} dB)`, r.musicDrop < -30 && r.musicDrop < before.musicDrop - 8);
     ok(`…while talking, the voice comes out at least as clean as with the model alone (${r.clean.toFixed(1)} vs ${before.clean.toFixed(1)} dB)`, r.clean >= before.clean - 0.2);
     ok(`…and the voice comes through (${r.voiceKept.toFixed(1)} dB, delay ${r.lagMs.toFixed(0)} ms)`, r.voiceKept > -6 && r.lagMs < 80);
+
+    // The voice's full range: the speech model keeps only up to 8 kHz (phone bandwidth); the app puts the upper range
+    // back while you talk. A voice with crisp, airy highs (its own envelope on noise above 9 kHz), and the same highs
+    // with nobody talking (hiss, keys), through the app's chain with and without that step.
+    ok('the voice keeps its full range: the upper range goes back on top of the speech model', d1.fullRange === true);
+    const band = await a.evaluate(async (b64) => {
+      const sr = 48000, probe = new AudioContext({ sampleRate: sr });
+      const v = (await probe.decodeAudioData(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer)).getChannelData(0), n = v.length; await probe.close();
+      const filt = async (x, type, f) => { const c = new OfflineAudioContext(1, n, sr), bb = c.createBuffer(1, n, sr); bb.copyToChannel(x, 0); const s = c.createBufferSource(); s.buffer = bb; let last = s; for (let k = 0; k < 4; k++) { const q = c.createBiquadFilter(); q.type = type; q.frequency.value = f; last.connect(q); last = q; } last.connect(c.destination); s.start(); return (await c.startRendering()).getChannelData(0); };
+      let seed = 5; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff) * 2 - 1;
+      const env = new Float32Array(n); let e = 0; for (let i = 0; i < n; i++) { e += (Math.abs(v[i]) - e) * 0.002; env[i] = e; }
+      const raw = new Float32Array(n); for (let i = 0; i < n; i++) raw[i] = rnd() * env[i] * 1.2;
+      const airy = await filt(raw, 'highpass', 9000), voice = new Float32Array(n); for (let i = 0; i < n; i++) voice[i] = v[i] + airy[i];
+      const hiss = new Float32Array(n); for (let i = 0; i < n; i++) hiss[i] = rnd() * 0.03;
+      const hissHi = await filt(hiss, 'highpass', 9000);
+      const talk = new Uint8Array(n); for (let i = 0; i < n; i++) if (Math.abs(v[i]) > 0.01) for (let j = Math.max(0, i - 2400); j < Math.min(n, i + 2400); j++) talk[j] = 1;
+      const rms = (x, m) => { let s = 0, c = 0; for (let i = 0; i < n; i++) if (m(i)) { s += x[i] * x[i]; c++; } return Math.sqrt(s / Math.max(1, c)); };
+      const V = await import('/js/voice.js'), wasmBinary = await (await fetch('/vendor/gtcrn.wasm')).arrayBuffer();
+      const run = async (input, withAir) => {
+        const PAD = sr, ctx = new OfflineAudioContext(1, PAD + n + sr / 2, sr), buf = ctx.createBuffer(1, n, sr); buf.copyToChannel(input, 0);
+        await ctx.audioWorklet.addModule('/vendor/gtcrn-worklet.js'); await ctx.audioWorklet.addModule('/air-worklet.js');
+        const s = ctx.createBufferSource(); s.buffer = buf; let last = s; for (const f of V.lowCut(ctx)) { last.connect(f); last = f; }
+        const feed = last, model = new AudioWorkletNode(ctx, '@sapphi-red/web-noise-suppressor/gtcrn', { outputChannelCount: [1], processorOptions: { maxChannels: 1, wasmBinary } });
+        feed.connect(model); last = model;
+        if (withAir) { const air = new AudioWorkletNode(ctx, 'pl-air', { numberOfInputs: 2, outputChannelCount: [1] }), d = ctx.createDelay(0.1); d.delayTime.value = 1522 / 48000; feed.connect(d); d.connect(air, 0, 1); model.connect(air, 0, 0); last = air; }
+        last.connect(ctx.destination); s.start(PAD / sr); ctx.suspend(256 / sr).then(() => setTimeout(() => ctx.resume(), 3000));
+        return (await ctx.startRendering()).getChannelData(0).slice(PAD + 1536, PAD + 1536 + n);
+      };
+      const db = (x) => 20 * Math.log10(x + 1e-12), vHi = await filt(voice, 'highpass', 8500);
+      const out = {};
+      for (const withAir of [false, true]) {
+        const hi = await filt(await run(voice, withAir), 'highpass', 8500), hiss2 = await filt(await run(hiss, withAir), 'highpass', 8500);
+        out[withAir ? 'air' : 'model'] = { highs: db(rms(hi, (i) => talk[i]) / rms(vHi, (i) => talk[i])), hiss: db(rms(hiss2, () => true) / rms(hissHi, () => true)) };
+      }
+      return out;
+    }, VOICE);
+    ok(`…its crisp upper range (above 8 kHz) comes through while talking (${band.air.highs.toFixed(1)} dB; the model alone: ${band.model.highs.toFixed(1)} dB)`, band.air.highs > -6 && band.model.highs < -20);
+    ok(`…while hiss up there, with nobody talking, stays out (${band.air.hiss.toFixed(1)} dB)`, band.air.hiss < -20);
     // The voice gate on its own (it's what still helps where the speech model can't run): a steady background noise,
     // like a fan, under the voice. Between sentences it's cut to silence; the voice comes through.
     const gated = await a.evaluate(async (b64) => {

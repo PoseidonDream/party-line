@@ -1335,5 +1335,7 @@
 "A new look: Sunset": "Un nuovo stile: Tramonto",
 "Neon dusk on the coast, in pink and orange light, with palm trees on the sign-in screen. Settings → Look.": "Neon al tramonto sulla costa, con luce rosa e arancione e palme nella schermata di accesso. Impostazioni → Aspetto.",
 "Turn friends up more": "Alza di più gli amici",
-"A friend’s volume (and Everyone’s volume) now goes up to 400%, and turning someone up really makes them louder. Even volumes no longer turns down friends whose microphone is normal.": "Il volume di un amico (e il volume di tutti) ora arriva al 400%, e alzare qualcuno lo rende davvero più forte. I volumi uniformi non abbassano più gli amici con un microfono normale."
+"A friend’s volume (and Everyone’s volume) now goes up to 400%, and turning someone up really makes them louder. Even volumes no longer turns down friends whose microphone is normal.": "Il volume di un amico (e il volume di tutti) ora arriva al 400%, e alzare qualcuno lo rende davvero più forte. I volumi uniformi non abbassano più gli amici con un microfono normale.",
+"Clearer voices": "Voci più chiare",
+"Voices now keep their full range, with crisp s and t sounds (the noise filter used to cut everything above phone quality), and are sent at a higher quality, like Discord.": "Le voci ora mantengono tutta la loro gamma, con s e t nitide (il filtro antirumore tagliava tutto oltre la qualità telefonica), e vengono inviate in qualità più alta, come su Discord."
 }

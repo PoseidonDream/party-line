@@ -67,7 +67,7 @@ function loadGtcrn() {
 function teardownFx() {
   const fx = V.fx; V.fx = null;
   if (!fx) return;
-  for (const n of [fx.source, ...(fx.lowcut || []), fx.node, fx.gate, fx.gain, ...(fx.effect ? fx.effect.nodes : [])]) { try { n && n.stop && n.stop(); } catch {} try { n && n.disconnect(); } catch {} }
+  for (const n of [fx.source, ...(fx.lowcut || []), fx.node, fx.airDelay, fx.air, fx.gate, fx.gain, ...(fx.effect ? fx.effect.nodes : [])]) { try { n && n.stop && n.stop(); } catch {} try { n && n.disconnect(); } catch {} }
   if (fx.filter === 'speech') try { fx.node.port.postMessage('destroy'); } catch {}   // stop the model running in the background
 }
 /* The low cut in front of the noise filter: two filters make one steep one (4th-order Butterworth at 100 Hz; for these
@@ -85,6 +85,12 @@ function loadGate() {
   if (!c.audioWorklet || typeof AudioWorkletNode !== 'function') return Promise.reject(new Error('no worklet'));
   if (!gateReady) gateReady = c.audioWorklet.addModule(absUrl('/gate-worklet.js')).catch((e) => { gateReady = null; throw e; });
   return gateReady;
+}
+let airReady = null;
+function loadAir() {
+  const c = audioCtx();
+  if (!airReady) airReady = c.audioWorklet.addModule(absUrl('/air-worklet.js')).catch((e) => { airReady = null; throw e; });
+  return airReady;
 }
 let pitchReady = null;
 function loadPitch() {
@@ -240,6 +246,12 @@ async function buildSend(raw) {
       } catch { filter = 'browser'; }   // the browser's own filter still runs
     }
   }
+  // The speech model keeps the voice up to 8 kHz: its upper range goes back on top (air-worklet.js), lined up with the
+  // model, which is 32 ms behind (less the few samples the air step's own filter takes).
+  let air = null, airDelay = null;
+  if (filter === 'speech' && c.sampleRate === 48000) {
+    try { await loadAir(); air = new AudioWorkletNode(c, 'pl-air', { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1] }); airDelay = c.createDelay(0.1); airDelay.delayTime.value = 1522 / 48000; } catch { air = null; }
+  }
   // With the noise filter on, the mic is also cut between sentences (friends hear nothing while you're not talking).
   let gate = null;
   if (settings.noiseMode === 'on') {
@@ -259,12 +271,13 @@ async function buildSend(raw) {
   if (lowcut) for (const b of lowcut) { last.connect(b); last = b; }
   const feed = last;   // what feeds the noise filter (cut off from it while it rests)
   if (node) { last.connect(node); last = node; }
+  if (air) { feed.connect(airDelay); airDelay.connect(air, 0, 1); last.connect(air, 0, 0); last = air; }
   if (gate) { last.connect(gate); last = gate; }
   if (effect) { last.connect(effect.input); last = effect.output; }
   last.connect(gain);
   gain.connect(dest);
   teardownFx();
-  V.fx = { source, lowcut, feed, node, gate, gain, dest, effect, filter };
+  V.fx = { source, lowcut, feed, node, air, airDelay, gate, gain, dest, effect, filter };
   return dest.stream;
 }
 export let localMeter = { source: null, analyser: null };
@@ -343,7 +356,7 @@ export function applyMic() { if (V.sendTrack) V.sendTrack.enabled = micLive(); r
 function restFilter(rest) {
   const fx = V.fx;
   if (!fx || !fx.node || !!fx.resting === rest) return;
-  try { if (rest) fx.feed.disconnect(fx.node); else fx.feed.connect(fx.node); fx.resting = rest; } catch {}
+  try { if (rest) fx.feed.disconnect(fx.node); else fx.feed.connect(fx.node); if (fx.airDelay) { if (rest) fx.feed.disconnect(fx.airDelay); else fx.feed.connect(fx.airDelay); } fx.resting = rest; } catch {}
 }
 
 /* ================= joining and leaving ================= */
@@ -480,7 +493,7 @@ export async function onRtc(from, data) {
       const collision = desc.type === 'offer' && (p.makingOffer || pc.signalingState !== 'stable');
       p.ignoreOffer = !p.polite && collision;
       if (p.ignoreOffer) return;
-      await pc.setRemoteDescription(desc);
+      await pc.setRemoteDescription({ type: desc.type, sdp: opusHq(desc.sdp) });
       if (desc.type === 'offer') { await pc.setLocalDescription(); signal(from, { desc: pc.localDescription }); }
     } else if (data.cand) {
       try { await pc.addIceCandidate(data.cand); } catch (e) { if (!p.ignoreOffer) console.warn('ice', e); }
@@ -501,6 +514,17 @@ function closePeer(id) {
 function closeAllPeers() {
   if (lk) { const room = lk.room; lk = null; room.disconnect(false).catch(() => {}); }
   for (const id of [...V.peers.keys()]) closePeer(id);
+}
+
+/* Voice quality: each side sends its voice at up to 64 kbps (like Discord; the browser's own default is about 30).
+   The other side's description says how much it can take: it's raised here as it arrives, so this works with friends
+   on older versions of the app too. */
+const VOICE_KBPS = 64;
+export function opusHq(sdp) {
+  if (typeof sdp !== 'string') return sdp;
+  const m = /a=rtpmap:(\d+) opus\/48000/i.exec(sdp);
+  if (!m) return sdp;
+  return sdp.replace(new RegExp(`a=fmtp:${m[1]} ([^\r\n]*)`), (line, params) => (/maxaveragebitrate=/.test(params) ? line : `a=fmtp:${m[1]} ${params};maxaveragebitrate=${VOICE_KBPS * 1000}`));
 }
 
 /* ================= hearing people ================= */
@@ -827,7 +851,7 @@ async function sfuConnect(channelId) {
   await room.connect(url, token, { rtcConfig: { iceServers: V.ice || [] } });
   lk = { room, L, mic: null, screen: [], cam: [] };
   for (const part of room.remoteParticipants.values()) sfuPeer(idOf(part));
-  lk.mic = await room.localParticipant.publishTrack(V.sendTrack, { source: src.Microphone, name: 'mic', dtx: true, red: true });
+  lk.mic = await room.localParticipant.publishTrack(V.sendTrack, { source: src.Microphone, name: 'mic', dtx: true, red: true, audioPreset: { maxBitrate: VOICE_KBPS * 1000 } });
   if (V.sharing && V.screenStream) await sfuPublishScreen();
   if (V.camera && V.camStream) await sfuPublishCamera();
 }
@@ -860,7 +884,7 @@ export async function diagnostics() {
     muted: V.muted, deafened: V.deafened, serverMuted: V.serverMuted, ptt: settings.ptt, sharing: V.sharing, camera: V.camera,
     mic: raw ? { label: raw.label, state: raw.readyState, muted: raw.muted, enabled: raw.enabled } : null,
     send: V.sendTrack ? { state: V.sendTrack.readyState, enabled: V.sendTrack.enabled, live: micLive() } : null,
-    micIssue: V.micIssue, noMic: V.noMic, noise: settings.noiseMode, filterRunning: !!(V.fx && V.fx.node), filterResting: !!(V.fx && V.fx.resting), gate: !!(V.fx && V.fx.gate), lowCut: !!(V.fx && V.fx.lowcut), browserNs: raw && raw.getSettings ? raw.getSettings().noiseSuppression : null, filter: V.fx ? V.fx.filter || null : null, audio: ctx,
+    micIssue: V.micIssue, noMic: V.noMic, noise: settings.noiseMode, filterRunning: !!(V.fx && V.fx.node), filterResting: !!(V.fx && V.fx.resting), gate: !!(V.fx && V.fx.gate), lowCut: !!(V.fx && V.fx.lowcut), fullRange: !!(V.fx && V.fx.air), browserNs: raw && raw.getSettings ? raw.getSettings().noiseSuppression : null, filter: V.fx ? V.fx.filter || null : null, audio: ctx,
     peers: [],
   };
   for (const p of V.peers.values()) {

@@ -19,6 +19,16 @@ export default async function (ok) {
     const peer = () => a.evaluate(async () => { const V = await import('/js/voice.js'); const p = [...V.V.peers.values()][0]; const d = (await V.diagnostics()).peers[0] || {};
       return { id: p && p.id, auto: d.autoGain, vol: d.audioEl && d.audioEl.volume, muted: d.audioEl && d.audioEl.muted, gain: p && p.gain ? +p.gain.gain.value.toFixed(2) : null, loud: p && p.loud }; });
 
+    // Voice quality: each side sends at up to 64 kbps (like Discord; the browser's default is about 30)
+    const sent = async () => b.evaluate(async () => { const V = await import('/js/voice.js'); let bytes = 0, fmtp = '';
+      for (const p of V.V.peers.values()) { if (!p.pc) continue; (await p.pc.getStats()).forEach((s) => { if (s.type === 'outbound-rtp' && s.kind === 'audio') bytes += s.bytesSent; if (s.type === 'codec' && /opus/i.test(s.mimeType)) fmtp = s.sdpFmtpLine || ''; }); }
+      return { bytes, fmtp }; });
+    if ((await b.evaluate(async () => (await import('/js/voice.js')).diagnostics().then((d) => d.mode))) === 'direct') {
+      await a.waitForTimeout(3000); const s1 = await sent(); await a.waitForTimeout(5000); const s2 = await sent();
+      const kbps = ((s2.bytes - s1.bytes) * 8) / 5000;
+      ok(`voice is sent at up to 64 kbps (${kbps.toFixed(0)} kbps on average, with pauses; it was about 27)`, /maxaveragebitrate=64000/.test(s2.fmtp) && kbps > 40);
+    } else ok('voice is sent at up to 64 kbps (through the media server: its own setting)', true);
+
     // Even volumes: a normal microphone is left as it is (it used to be turned down to about 78%)
     for (let i = 0; i < 60 && ((await peer()).loud == null || (await peer()).loud > 0.2); i++) await a.waitForTimeout(500);
     await a.waitForTimeout(12000);
