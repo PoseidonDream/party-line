@@ -68,12 +68,13 @@ export const FEATURES = [
   ['playing', '🕹️ “Playing” status', 'The desktop app shows the game you’re in'],
   // Settings
   ['theme', '🌓 Theme and accent color', 'Settings → Look'],
+  ['headphones', '🎧 Headphones mode', 'Settings → Voice'],
   ['notifyprefs', '🔔 Notification settings', 'The bell at the top of a chat'],
   ['push', '📲 Notifications when closed', 'Settings → Alerts'],
 ].map(([key, name, where, off]) => ({ key, name, where, off }));
 const BY_KEY = new Map(FEATURES.map((f) => [f.key, f]));
 /* Things only the app itself sees; it tells the server with "feature.used". */
-export const CLIENT_KEYS = new Set(['switcher', 'home', 'watchscreen', 'soundkeys', 'voicefx', 'popout', 'theme', 'levels']);
+export const CLIENT_KEYS = new Set(['switcher', 'home', 'watchscreen', 'soundkeys', 'voicefx', 'popout', 'theme', 'levels', 'headphones']);
 
 const dayOf = (offset = 0) => M.dayKey(offset);
 export function count(userId, key) {

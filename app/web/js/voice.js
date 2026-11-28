@@ -37,8 +37,11 @@ function acquireMic(deviceId) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     const e = new Error('no media'); e.name = 'NoMedia'; return Promise.reject(e);
   }
+  // Headphones mode: no echo cancellation and no automatic volume (with headphones there's no echo to cancel, and both
+  // change how a voice sounds a little); otherwise both on, as browsers do for calls.
+  const processed = !settings.headphones;
   return navigator.mediaDevices.getUserMedia({
-    audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: true, noiseSuppression: browserNs(), autoGainControl: true },
+    audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: processed, noiseSuppression: browserNs(), autoGainControl: processed },
   });
 }
 const silentStream = () => audioCtx().createMediaStreamDestination().stream;
@@ -335,6 +338,14 @@ export function stopMic() {
   for (const st of [V.rawStream, V.micStream]) if (st) st.getTracks().forEach((t) => t.stop());
   teardownFx();
   V.rawStream = V.micStream = V.sendTrack = null; V.noMic = true;
+}
+/* Headphones mode (Settings → Voice): the microphone without echo cancellation and automatic volume. It needs a fresh
+   microphone stream, which takes a moment; you stay in voice. */
+export async function setHeadphones(on) {
+  if (settings.headphones === !!on) return;
+  settings.headphones = !!on; saveSettings();
+  if (V.rawStream && !V.noMic) await setupMic(settings.micId);
+  hooks.change();
 }
 export async function setNoiseMode(mode) {
   if (!['off', 'on'].includes(mode) || settings.noiseMode === mode) return;
@@ -651,7 +662,7 @@ function echoWatch(remote, mic) {
   if (echoRemote.length > ECHO_N) { echoRemote.shift(); echoMic.shift(); }
   if (++echoTick % 33 || echoRemote.length < ECHO_N) return;   // look every 2 seconds, once there's 10 seconds to look at
   echoHits = echoScore(echoMic, echoRemote) > 0.7 ? echoHits + 1 : 0;
-  if (echoHits >= 2 && echoToldFor !== V.channelId) { echoToldFor = V.channelId; hooks.echo && hooks.echo(); }
+  if (echoHits >= 2 && echoToldFor !== V.channelId) { echoToldFor = V.channelId; hooks.echo && hooks.echo({ headphones: settings.headphones }); }
 }
 function speakLoop() {
   const now = new Set(), sending = V.channelId && micLive(), mic = sending ? level(localMeter.analyser) : 0;
@@ -884,7 +895,7 @@ export async function diagnostics() {
     muted: V.muted, deafened: V.deafened, serverMuted: V.serverMuted, ptt: settings.ptt, sharing: V.sharing, camera: V.camera,
     mic: raw ? { label: raw.label, state: raw.readyState, muted: raw.muted, enabled: raw.enabled } : null,
     send: V.sendTrack ? { state: V.sendTrack.readyState, enabled: V.sendTrack.enabled, live: micLive() } : null,
-    micIssue: V.micIssue, noMic: V.noMic, noise: settings.noiseMode, filterRunning: !!(V.fx && V.fx.node), filterResting: !!(V.fx && V.fx.resting), gate: !!(V.fx && V.fx.gate), lowCut: !!(V.fx && V.fx.lowcut), fullRange: !!(V.fx && V.fx.air), browserNs: raw && raw.getSettings ? raw.getSettings().noiseSuppression : null, filter: V.fx ? V.fx.filter || null : null, audio: ctx,
+    micIssue: V.micIssue, noMic: V.noMic, noise: settings.noiseMode, filterRunning: !!(V.fx && V.fx.node), filterResting: !!(V.fx && V.fx.resting), gate: !!(V.fx && V.fx.gate), lowCut: !!(V.fx && V.fx.lowcut), fullRange: !!(V.fx && V.fx.air), headphones: settings.headphones, echoCancel: raw && raw.getSettings ? raw.getSettings().echoCancellation : null, micAutoGain: raw && raw.getSettings ? raw.getSettings().autoGainControl : null, browserNs: raw && raw.getSettings ? raw.getSettings().noiseSuppression : null, filter: V.fx ? V.fx.filter || null : null, audio: ctx,
     peers: [],
   };
   for (const p of V.peers.values()) {

@@ -3505,6 +3505,7 @@ function syncSettingsForm() {
   paintAv($('#setAv'), S.me.id);
   $('#setAvRemove').hidden = !S.me.avatar;
   $('#setNoise').checked = settings.noiseMode === 'on';
+  $('#setHeadphones').checked = settings.headphones;
   // During a call: which filter is actually running on this device
   Voice.diagnostics().then((d) => {
     const msg = !V.channelId || d.noise !== 'on' ? '' : d.filter === 'speech' ? t('✅ Running now: only your voice gets through.')
@@ -3710,6 +3711,7 @@ $('#setSpeaker').addEventListener('change', (e) => { settings.speakerId = e.targ
 $('#inVol').addEventListener('input', (e) => { $('#inVolOut').textContent = `${e.target.value}%`; Voice.setInputVol(e.target.value / 100); });
 $('#outVol').addEventListener('input', (e) => { $('#outVolOut').textContent = `${e.target.value}%`; settings.outputVol = clampListen(e.target.value / 100); saveSettings(); Voice.applyAllVolumes(); });
 $('#setNoise').addEventListener('change', (e) => Voice.setNoiseMode(e.target.checked ? 'on' : 'off').then(renderUserArea));
+$('#setHeadphones').addEventListener('change', (e) => { Voice.setHeadphones(e.target.checked).then(renderUserArea); track('headphones'); });
 document.querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener('change', () => setTheme(r.value)));
 document.querySelectorAll('input[name="look"]').forEach((r) => r.addEventListener('change', () => { settings.look = r.value; saveSettings(); applyTheme(); track('theme'); }));
 document.querySelectorAll('input[name="accent"]').forEach((r) => r.addEventListener('change', () => { settings.accent = r.value; saveSettings(); applyTheme(); track('theme'); }));
@@ -4877,7 +4879,9 @@ $('#frDev').addEventListener('click', openDev);
 /* ================= start ================= */
 Voice.initVoice({
   myId: () => (S.me ? S.me.id : 0),
-  echo: () => toast(t('🎧 Your friends may be hearing themselves: sound from your speakers is reaching your microphone. Headphones fix it (or turn your speakers down).'), 10000),
+  echo: (d) => (d && d.headphones
+    ? toast(t('🎧 Your friends may be hearing themselves: sound from your speakers is reaching your microphone, and headphones mode is on (no echo cancellation). Wear headphones, or turn headphones mode off.'), 12000, { label: t('Turn it off'), fn: () => { Voice.setHeadphones(false).then(renderUserArea); } })
+    : toast(t('🎧 Your friends may be hearing themselves: sound from your speakers is reaching your microphone. Headphones fix it (or turn your speakers down).'), 10000)),
   change: () => { if (S.ready) renderVoiceBits(); reloadIfUpdated(); },
   speaking: renderSpeaking,
   micIssue: (kind) => { if (kind && V.channelId) { micPanelOpen = true; renderMicPanel(); } },

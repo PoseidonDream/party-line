@@ -1337,5 +1337,11 @@
 "Turn friends up more": "Arkadaşlarının sesini daha çok aç",
 "A friend’s volume (and Everyone’s volume) now goes up to 400%, and turning someone up really makes them louder. Even volumes no longer turns down friends whose microphone is normal.": "Bir arkadaşın sesi (ve herkesin sesi) artık %400’e kadar çıkıyor ve birinin sesini açınca gerçekten daha yüksek duyuluyor. Dengeli ses, mikrofonu normal olan arkadaşların sesini artık kısmıyor.",
 "Clearer voices": "Daha net sesler",
-"Voices now keep their full range, with crisp s and t sounds (the noise filter used to cut everything above phone quality), and are sent at a higher quality, like Discord.": "Sesler artık tüm aralığını koruyor, net s ve t sesleriyle (gürültü filtresi telefon kalitesinin üstündeki her şeyi kesiyordu) ve Discord’daki gibi daha yüksek kalitede gönderiliyor."
+"Voices now keep their full range, with crisp s and t sounds (the noise filter used to cut everything above phone quality), and are sent at a higher quality, like Discord.": "Sesler artık tüm aralığını koruyor, net s ve t sesleriyle (gürültü filtresi telefon kalitesinin üstündeki her şeyi kesiyordu) ve Discord’daki gibi daha yüksek kalitede gönderiliyor.",
+"Headphones": "Kulaklık",
+"Headphones mode": "Kulaklık modu",
+"For when you wear headphones: your microphone skips echo cancellation and automatic volume, so your voice sounds more natural. Not with speakers: friends would hear themselves. If friends say you’re quiet, turn Your mic volume up.": "Kulaklık takarken: mikrofonun yankı engelleme ve otomatik ses seviyesi kullanmaz, böylece sesin daha doğal çıkar. Hoparlörle kullanma: arkadaşların kendi seslerini duyar. Sesinin kısık geldiğini söylerlerse “Mikrofon sesin” ayarını yükselt.",
+"🎧 Your friends may be hearing themselves: sound from your speakers is reaching your microphone, and headphones mode is on (no echo cancellation). Wear headphones, or turn headphones mode off.": "🎧 Arkadaşların kendi seslerini duyuyor olabilir: hoparlörlerinin sesi mikrofonuna ulaşıyor ve kulaklık modu açık (yankı engelleme yok). Kulaklık tak ya da kulaklık modunu kapat.",
+"Turn it off": "Kapat",
+"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "Kulaklık takıyorsan Ayarlar → Ses → Kulaklık modu’nu aç: yankı engelleme ve otomatik ses seviyesi olmadan sesin daha doğal çıkar."
 }

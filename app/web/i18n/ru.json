@@ -1337,5 +1337,11 @@
 "Turn friends up more": "Делайте друзей громче",
 "A friend’s volume (and Everyone’s volume) now goes up to 400%, and turning someone up really makes them louder. Even volumes no longer turns down friends whose microphone is normal.": "Громкость друга (и громкость для всех) теперь доходит до 400%, и прибавленный звук действительно громче. Выравнивание громкости больше не приглушает друзей с обычным микрофоном.",
 "Clearer voices": "Голоса чище",
-"Voices now keep their full range, with crisp s and t sounds (the noise filter used to cut everything above phone quality), and are sent at a higher quality, like Discord.": "Голоса теперь звучат во всём диапазоне, с чёткими «с» и «т» (шумоподавление обрезало всё выше телефонного качества), и передаются в более высоком качестве, как в Discord."
+"Voices now keep their full range, with crisp s and t sounds (the noise filter used to cut everything above phone quality), and are sent at a higher quality, like Discord.": "Голоса теперь звучат во всём диапазоне, с чёткими «с» и «т» (шумоподавление обрезало всё выше телефонного качества), и передаются в более высоком качестве, как в Discord.",
+"Headphones": "Наушники",
+"Headphones mode": "Режим наушников",
+"For when you wear headphones: your microphone skips echo cancellation and automatic volume, so your voice sounds more natural. Not with speakers: friends would hear themselves. If friends say you’re quiet, turn Your mic volume up.": "Когда ты в наушниках: микрофон работает без эхоподавления и автоматической громкости, и голос звучит естественнее. Не с колонками: друзья будут слышать сами себя. Если тебя плохо слышно, прибавь громкость своего микрофона.",
+"🎧 Your friends may be hearing themselves: sound from your speakers is reaching your microphone, and headphones mode is on (no echo cancellation). Wear headphones, or turn headphones mode off.": "🎧 Возможно, друзья слышат сами себя: звук из твоих колонок попадает в микрофон, а режим наушников включён (без эхоподавления). Надень наушники или выключи режим наушников.",
+"Turn it off": "Выключить",
+"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "В наушниках включи Настройки → Голос → Режим наушников: голос звучит естественнее, без эхоподавления и автоматической громкости."
 }

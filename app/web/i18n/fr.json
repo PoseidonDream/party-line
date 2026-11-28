@@ -1337,5 +1337,11 @@
 "Turn friends up more": "Monte davantage tes amis",
 "A friend’s volume (and Everyone’s volume) now goes up to 400%, and turning someone up really makes them louder. Even volumes no longer turns down friends whose microphone is normal.": "Le volume d’un ami (et le volume de tout le monde) va maintenant jusqu’à 400 %, et monter quelqu’un le rend vraiment plus fort. Les volumes égalisés ne baissent plus les amis dont le micro est normal.",
 "Clearer voices": "Des voix plus claires",
-"Voices now keep their full range, with crisp s and t sounds (the noise filter used to cut everything above phone quality), and are sent at a higher quality, like Discord.": "Les voix gardent maintenant toute leur étendue, avec des s et des t nets (le filtre anti-bruit coupait tout au-delà de la qualité téléphone), et sont envoyées en meilleure qualité, comme sur Discord."
+"Voices now keep their full range, with crisp s and t sounds (the noise filter used to cut everything above phone quality), and are sent at a higher quality, like Discord.": "Les voix gardent maintenant toute leur étendue, avec des s et des t nets (le filtre anti-bruit coupait tout au-delà de la qualité téléphone), et sont envoyées en meilleure qualité, comme sur Discord.",
+"Headphones": "Casque",
+"Headphones mode": "Mode casque",
+"For when you wear headphones: your microphone skips echo cancellation and automatic volume, so your voice sounds more natural. Not with speakers: friends would hear themselves. If friends say you’re quiet, turn Your mic volume up.": "Quand tu portes un casque : ton micro se passe de l’annulation d’écho et du volume automatique, ta voix sonne donc plus naturelle. Pas avec des haut-parleurs : tes amis s’entendraient eux-mêmes. Si on te dit que tu parles bas, monte le volume de ton micro.",
+"🎧 Your friends may be hearing themselves: sound from your speakers is reaching your microphone, and headphones mode is on (no echo cancellation). Wear headphones, or turn headphones mode off.": "🎧 Tes amis s’entendent peut-être eux-mêmes : le son de tes haut-parleurs arrive dans ton micro, et le mode casque est activé (pas d’annulation d’écho). Mets un casque ou désactive le mode casque.",
+"Turn it off": "Désactiver",
+"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "Avec un casque, active Paramètres → Voix → Mode casque : ta voix sonne plus naturelle, sans annulation d’écho ni volume automatique."
 }
