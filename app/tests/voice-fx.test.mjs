@@ -28,6 +28,23 @@ export default async function (ok) {
       peaks.sort((x, y) => x - y);
       return peaks.length ? peaks[Math.floor(peaks.length / 2)] : 0;
     });
+    // Robot splits a voice into two tones (50 Hz below and above): each look finds one or the other, so the middle of
+    // the looks can land near the original. It's measured as how far each look is from the normal voice.
+    const heardAway = (from) => b.evaluate(async (from) => {
+      const { V } = await import('/js/voice.js');
+      const p = [...V.peers.values()][0], stream = p && (p.stream || (p.audioEl && p.audioEl.srcObject));
+      if (!stream) return 0;
+      const ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 8192; ctx.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.frequencyBinCount), away = [];
+      for (let i = 0; i < 12; i++) {
+        await new Promise((r) => setTimeout(r, 150)); an.getFloatFrequencyData(buf);
+        let best = -1e9, at = 0; for (let k = 5; k < buf.length; k++) if (buf[k] > best) { best = buf[k]; at = k; }
+        if (best > -90) away.push(Math.abs(at * ctx.sampleRate / an.fftSize - from));
+      }
+      ctx.close();
+      away.sort((x, y) => x - y);
+      return away.length ? away[Math.floor(away.length / 2)] : 0;
+    }, from);
     const fx = async (name) => { await a.evaluate(async (n) => { const v = await import('/js/voice.js'); await v.setVoiceFx(n); }, name); await a.waitForTimeout(1500); return heard(); };
     const normal = await heard();
     ok(`a friend hears your voice (${Math.round(normal)} Hz)`, normal > 100);
@@ -35,8 +52,9 @@ export default async function (ok) {
     ok(`Chipmunk: they hear it higher (${Math.round(chip)} Hz, ×${(chip / normal).toFixed(2)})`, chip / normal > 1.45 && chip / normal < 1.75);
     const deep = await fx('deep');
     ok(`Deep: they hear it lower (${Math.round(deep)} Hz, ×${(deep / normal).toFixed(2)})`, deep / normal > 0.62 && deep / normal < 0.82);
-    const robot = await fx('robot');   // the voice times a 50 Hz tone: it splits 50 Hz above and below
-    ok(`Robot: they hear it changed (${Math.round(robot)} Hz)`, Math.abs(robot - normal) > 25);
+    await a.evaluate(async () => { const v = await import('/js/voice.js'); await v.setVoiceFx('robot'); }); await a.waitForTimeout(1500);
+    const robot = await heardAway(normal);   // the voice times a 50 Hz tone: it splits 50 Hz above and below
+    ok(`Robot: they hear it changed (the strongest tone is ${Math.round(robot)} Hz away from the normal voice; unchanged would be under 10)`, robot > 20);
     const demon = await fx('demon');
     ok(`Demon: they hear it much lower (${Math.round(demon)} Hz, ×${(demon / normal).toFixed(2)})`, demon / normal > 0.45 && demon / normal < 0.7);
     const slow = await fx('slowmo');
