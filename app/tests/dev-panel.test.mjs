@@ -48,7 +48,7 @@ export default async function (ok) {
     await a.screenshot({ path: `${RESULTS}/dev-everyone.png` });
 
     await a.click('#devPanel [data-tab="voice"]');
-    await a.waitForFunction(() => { const td = [...document.querySelectorAll('#devPanel .dev-table td')]; return td.some((x) => /^[1-9]\d* kbps$/.test(x.textContent)); }, null, { timeout: 8000 });
+    await a.waitForFunction(() => { const td = [...document.querySelectorAll('#devPanel .dev-table td')]; return td.some((x) => /^[1-9]\d* kbps$/.test(x.textContent)); }, null, { timeout: 20000 });   // (the call has to connect first, which takes longer on a busy machine)
     ok('My voice tab shows live audio numbers for each friend', true);
     ok('it shows whether the path is direct', await a.isVisible('#devPanel .dev-table td:has-text("direct")'));
     await a.screenshot({ path: `${RESULTS}/dev-voice.png` });

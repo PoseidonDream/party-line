@@ -21,7 +21,9 @@ export default async function (ok) {
     await b.waitForSelector('#newsDlg[open] .news-list li');
     const news = await b.textContent('#newsList');
     const shown = await b.locator('#newsList li').count();
-    ok(`after an update, friends see what’s new (newest first, ${shown} items at most 14)`, news.includes('Choose your look') && news.indexOf('Choose your look') < news.indexOf('A calmer top bar') && news.indexOf('A calmer top bar') < news.indexOf('Profile backgrounds') && shown <= 14);
+    const newest = await b.evaluate(async () => (await import('/js/news.js')).NEWS.flatMap((n) => n.items).slice(0, 3).map((i) => i[1]));
+    const at = newest.map((title) => news.indexOf(title));
+    ok(`after an update, friends see what’s new (newest first: ${newest.join(', ')}; ${shown} items, at most 14)`, at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])) && shown <= 14);
     await b.screenshot({ path: `${RESULTS}/whats-new.png` });
     await b.click('#newsOk');
     await b.reload(); await b.waitForSelector('#room:not([hidden])'); await b.waitForTimeout(800);
