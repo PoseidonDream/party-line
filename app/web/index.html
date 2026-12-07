@@ -980,6 +980,10 @@
         <fieldset class="field">
           <legend class="flabel">Background noise</legend>
           <label class="check"><input type="checkbox" id="setNoise"><span><b>Noise filter</b><small>Keeps your voice and removes everything else: music, keyboard, fans, TV. Turn it off only to share music or an instrument on purpose.</small></span></label>
+          <div class="noise-models" id="noiseModels" role="radiogroup" aria-label="Noise filter strength">
+            <label class="radio"><input type="radio" name="noiseModel" value="standard"><span><b>Standard</b><small>Light on your device. Works everywhere.</small></span></label>
+            <label class="radio"><input type="radio" name="noiseModel" value="strong"><span><b>Strong</b><small>Removes more music, keyboard and fan noise. Uses more of your computer: good on a PC, too much for most phones (if your device can’t keep up, the standard one takes over by itself). Downloads about 10 MB the first time.</small></span></label>
+          </div>
           <p class="hint" id="noiseState" hidden></p>
         </fieldset>
         <fieldset class="field">

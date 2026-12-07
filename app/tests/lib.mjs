@@ -137,3 +137,15 @@ export async function fromMore(page, id) {
 }
 
 export function assert(ok, msg) { if (!ok) throw new Error(msg); }
+
+/* Waits until fn, run in the page, gives something truthy, and returns it. Unlike page.waitForFunction, fn may be
+   async: waitForFunction doesn't wait for a Promise, it counts the Promise itself as true and returns at once. */
+export async function until(page, fn, arg, { timeout = 10000, every = 100 } = {}) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const v = await page.evaluate(fn, arg).catch(() => null);
+    if (v) return v;
+    if (Date.now() > end) throw new Error(`Timed out after ${timeout} ms waiting for: ${String(fn).replace(/\s+/g, ' ').slice(0, 160)}`);
+    await new Promise((r) => setTimeout(r, every));
+  }
+}

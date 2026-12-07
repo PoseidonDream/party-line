@@ -1343,5 +1343,15 @@
 "For when you wear headphones: your microphone skips echo cancellation and automatic volume, so your voice sounds more natural. Not with speakers: friends would hear themselves. If friends say you’re quiet, turn Your mic volume up.": "Kulaklık takarken: mikrofonun yankı engelleme ve otomatik ses seviyesi kullanmaz, böylece sesin daha doğal çıkar. Hoparlörle kullanma: arkadaşların kendi seslerini duyar. Sesinin kısık geldiğini söylerlerse “Mikrofon sesin” ayarını yükselt.",
 "🎧 Your friends may be hearing themselves: sound from your speakers is reaching your microphone, and headphones mode is on (no echo cancellation). Wear headphones, or turn headphones mode off.": "🎧 Arkadaşların kendi seslerini duyuyor olabilir: hoparlörlerinin sesi mikrofonuna ulaşıyor ve kulaklık modu açık (yankı engelleme yok). Kulaklık tak ya da kulaklık modunu kapat.",
 "Turn it off": "Kapat",
-"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "Kulaklık takıyorsan Ayarlar → Ses → Kulaklık modu’nu aç: yankı engelleme ve otomatik ses seviyesi olmadan sesin daha doğal çıkar."
+"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "Kulaklık takıyorsan Ayarlar → Ses → Kulaklık modu’nu aç: yankı engelleme ve otomatik ses seviyesi olmadan sesin daha doğal çıkar.",
+"Noise filter strength": "Gürültü filtresinin gücü",
+"Standard": "Standart",
+"Light on your device. Works everywhere.": "Cihazını yormaz. Her yerde çalışır.",
+"Strong": "Güçlü",
+"Removes more music, keyboard and fan noise. Uses more of your computer: good on a PC, too much for most phones (if your device can’t keep up, the standard one takes over by itself). Downloads about 10 MB the first time.": "Daha fazla müzik, klavye ve fan sesini temizler. Bilgisayarını daha çok kullanır: PC’de iyi, çoğu telefon için fazla (cihazın yetişemezse standart filtre kendiliğinden devreye girer). İlk seferde yaklaşık 10 MB indirir.",
+"⚠️ This device is too slow for the strong filter, so the standard one is on. Choose Strong again to give it another try.": "⚠️ Bu cihaz güçlü filtre için fazla yavaş, bu yüzden standart filtre açık. Yeniden denemek için Güçlü’yü tekrar seç.",
+"✅ Running now: the strong filter.": "✅ Şu an çalışıyor: güçlü filtre.",
+"Strong noise filter": "Güçlü gürültü filtresi",
+"New in Settings → Voice: a strong noise filter that removes more of the music, keyboard and fan noise around you. It needs more of your device, so it’s best on a computer.": "Ayarlar → Ses’te yeni: etrafındaki müzik, klavye ve fan sesini daha çok temizleyen güçlü bir gürültü filtresi. Cihazını daha çok kullandığı için en iyisi bilgisayarda.",
+"⚠️ The strong filter couldn’t start on this device, so the standard one is on.": "⚠️ Güçlü filtre bu cihazda başlatılamadı, bu yüzden standart filtre açık."
 }

@@ -1,0 +1,32 @@
+diff --git a/libDF/Cargo.toml b/libDF/Cargo.toml
+index c0f3271..e2a1fa7 100644
+--- a/libDF/Cargo.toml
++++ b/libDF/Cargo.toml
+@@ -91,6 +91,14 @@ wasm = [
+   "dep:console_error_panic_hook",
+   "dep:js-sys",
+ ]
++wasm-nomodel = [
++  "tract",
++  "dep:ndarray",
++  "dep:wasm-bindgen",
++  "dep:getrandom",
++  "dep:console_error_panic_hook",
++  "dep:js-sys",
++]
+ hdf5-static = ["hdf5?/static"]
+ 
+ [dependencies]
+diff --git a/libDF/src/lib.rs b/libDF/src/lib.rs
+index 7ab5688..8642868 100644
+--- a/libDF/src/lib.rs
++++ b/libDF/src/lib.rs
+@@ -33,7 +33,7 @@ pub mod logging;
+ #[cfg(feature = "tract")]
+ pub mod tract;
+ 
+-#[cfg(feature = "wasm")]
++#[cfg(any(feature = "wasm", feature = "wasm-nomodel"))]
+ mod wasm;
+ 
+ #[cfg(all(feature = "wav-utils", not(feature = "dataset")))]

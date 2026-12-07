@@ -657,6 +657,8 @@ kbd { font: 600 12px var(--font-mono); padding: 2px 7px; border-radius: 6px; bor
 .load-more { align-self: center; margin: 8px 0; }
 .member .mini-av.has-img, .tile .avatar.has-img { color: transparent; }
 .status-ring { --dot-ring: var(--panel); }
+.noise-models { display: grid; gap: 10px; margin: 12px 0 0 26px; }
+.noise-models[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .theme-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 12px; background: var(--field); border: 1px solid var(--line); }
 .theme-opt { position: relative; }
 .theme-opt input { position: absolute; opacity: 0; pointer-events: none; }

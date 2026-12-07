@@ -1343,5 +1343,15 @@
 "For when you wear headphones: your microphone skips echo cancellation and automatic volume, so your voice sounds more natural. Not with speakers: friends would hear themselves. If friends say you’re quiet, turn Your mic volume up.": "Quand tu portes un casque : ton micro se passe de l’annulation d’écho et du volume automatique, ta voix sonne donc plus naturelle. Pas avec des haut-parleurs : tes amis s’entendraient eux-mêmes. Si on te dit que tu parles bas, monte le volume de ton micro.",
 "🎧 Your friends may be hearing themselves: sound from your speakers is reaching your microphone, and headphones mode is on (no echo cancellation). Wear headphones, or turn headphones mode off.": "🎧 Tes amis s’entendent peut-être eux-mêmes : le son de tes haut-parleurs arrive dans ton micro, et le mode casque est activé (pas d’annulation d’écho). Mets un casque ou désactive le mode casque.",
 "Turn it off": "Désactiver",
-"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "Avec un casque, active Paramètres → Voix → Mode casque : ta voix sonne plus naturelle, sans annulation d’écho ni volume automatique."
+"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "Avec un casque, active Paramètres → Voix → Mode casque : ta voix sonne plus naturelle, sans annulation d’écho ni volume automatique.",
+"Noise filter strength": "Puissance du filtre de bruit",
+"Standard": "Standard",
+"Light on your device. Works everywhere.": "Léger pour ton appareil. Fonctionne partout.",
+"Strong": "Fort",
+"Removes more music, keyboard and fan noise. Uses more of your computer: good on a PC, too much for most phones (if your device can’t keep up, the standard one takes over by itself). Downloads about 10 MB the first time.": "Supprime plus de musique, de bruits de clavier et de ventilateur. Demande plus à ton ordinateur : bien sur un PC, trop pour la plupart des téléphones (si ton appareil ne suit pas, le standard prend le relais tout seul). Télécharge environ 10 Mo la première fois.",
+"⚠️ This device is too slow for the strong filter, so the standard one is on. Choose Strong again to give it another try.": "⚠️ Cet appareil est trop lent pour le filtre fort, le standard est donc actif. Choisis Fort à nouveau pour réessayer.",
+"✅ Running now: the strong filter.": "✅ Actif : le filtre fort.",
+"Strong noise filter": "Filtre de bruit fort",
+"New in Settings → Voice: a strong noise filter that removes more of the music, keyboard and fan noise around you. It needs more of your device, so it’s best on a computer.": "Nouveau dans Paramètres → Voix : un filtre de bruit fort qui supprime plus de musique, de bruits de clavier et de ventilateur autour de toi. Il demande plus à ton appareil, il est donc idéal sur un ordinateur.",
+"⚠️ The strong filter couldn’t start on this device, so the standard one is on.": "⚠️ Le filtre fort n’a pas pu démarrer sur cet appareil, le standard est donc actif."
 }

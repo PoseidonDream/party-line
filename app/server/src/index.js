@@ -3,6 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 import express from 'express';
 import { config } from './config.js';
@@ -202,6 +203,15 @@ app.get('/vendor/gtcrn-worklet.js', (req, res) => {
 app.get('/vendor/gtcrn.wasm', (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=86400');
   res.type('application/wasm').sendFile(path.join(NS_DIR, 'gtcrn.wasm'));
+});
+/* The strong noise filter's program (web/dfn, see app/dfn-build) is kept compressed and sent that way: 2.4 MB to
+   download instead of 14.7. Anything that doesn't take compressed files gets it unpacked. */
+const DFN_WASM = path.join(config.webDir, 'dfn', 'df_bg.wasm.gz');
+app.get('/dfn/df_bg.wasm', (req, res, next) => {
+  res.setHeader('Vary', 'Accept-Encoding');
+  res.type('application/wasm');
+  if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) { res.setHeader('Content-Encoding', 'gzip'); return res.sendFile(DFN_WASM, (e) => { if (e && !res.headersSent) next(e); }); }
+  fs.readFile(DFN_WASM, (e, gz) => (e ? next(e) : zlib.gunzip(gz, (e2, raw) => (e2 ? next(e2) : res.send(raw)))));
 });
 app.get('/vendor/livekit-client.js', (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=86400');

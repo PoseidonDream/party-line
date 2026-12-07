@@ -1343,5 +1343,15 @@
 "For when you wear headphones: your microphone skips echo cancellation and automatic volume, so your voice sounds more natural. Not with speakers: friends would hear themselves. If friends say you’re quiet, turn Your mic volume up.": "Когда ты в наушниках: микрофон работает без эхоподавления и автоматической громкости, и голос звучит естественнее. Не с колонками: друзья будут слышать сами себя. Если тебя плохо слышно, прибавь громкость своего микрофона.",
 "🎧 Your friends may be hearing themselves: sound from your speakers is reaching your microphone, and headphones mode is on (no echo cancellation). Wear headphones, or turn headphones mode off.": "🎧 Возможно, друзья слышат сами себя: звук из твоих колонок попадает в микрофон, а режим наушников включён (без эхоподавления). Надень наушники или выключи режим наушников.",
 "Turn it off": "Выключить",
-"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "В наушниках включи Настройки → Голос → Режим наушников: голос звучит естественнее, без эхоподавления и автоматической громкости."
+"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "В наушниках включи Настройки → Голос → Режим наушников: голос звучит естественнее, без эхоподавления и автоматической громкости.",
+"Noise filter strength": "Сила шумоподавления",
+"Standard": "Обычное",
+"Light on your device. Works everywhere.": "Не нагружает устройство. Работает везде.",
+"Strong": "Сильное",
+"Removes more music, keyboard and fan noise. Uses more of your computer: good on a PC, too much for most phones (if your device can’t keep up, the standard one takes over by itself). Downloads about 10 MB the first time.": "Убирает больше музыки, шума клавиатуры и вентилятора. Сильнее нагружает компьютер: хорошо на ПК, слишком тяжело для большинства телефонов (если устройство не справляется, само включается обычное). При первом включении скачивает около 10 МБ.",
+"⚠️ This device is too slow for the strong filter, so the standard one is on. Choose Strong again to give it another try.": "⚠️ Это устройство слишком медленное для сильного шумоподавления, поэтому включено обычное. Выбери «Сильное» ещё раз, чтобы попробовать снова.",
+"✅ Running now: the strong filter.": "✅ Работает: сильное шумоподавление.",
+"Strong noise filter": "Сильное шумоподавление",
+"New in Settings → Voice: a strong noise filter that removes more of the music, keyboard and fan noise around you. It needs more of your device, so it’s best on a computer.": "Новое в Настройки → Голос: сильное шумоподавление убирает больше музыки, шума клавиатуры и вентилятора вокруг тебя. Оно сильнее нагружает устройство, поэтому лучше всего подходит для компьютера.",
+"⚠️ The strong filter couldn’t start on this device, so the standard one is on.": "⚠️ Сильное шумоподавление не запустилось на этом устройстве, поэтому включено обычное."
 }

@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startServer, launchBrowser, signUp, joinVoice } from './lib.mjs';
+import { startServer, launchBrowser, signUp, joinVoice, until } from './lib.mjs';
 
 const VOICE = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'voice.wav')).toString('base64');
 
@@ -20,7 +20,7 @@ export default async function (ok) {
 
     // On by default, with the speech model
     await joinVoice(a);
-    await a.waitForFunction(async () => { const V = await import('/js/voice.js'); return (await V.diagnostics()).filter === 'speech'; }, null, { timeout: 10000 });
+    await until(a, async () => { const V = await import('/js/voice.js'); return (await V.diagnostics()).filter === 'speech'; }, null, { timeout: 10000 });
     const d1 = await diag();
     ok('the noise filter is on by default, using the speech model (GTCRN), with the voice gate after it', d1.noise === 'on' && d1.filter === 'speech' && d1.filterRunning && d1.gate === true);
     await a.click('#setBtn'); await a.click('#settings [data-settab="voice"]');
@@ -158,19 +158,19 @@ export default async function (ok) {
 
     // Muted: the filter rests (nothing of it is sent); unmuted: it works again
     await a.click('#micBtn');
-    await a.waitForFunction(async () => { const V = await import('/js/voice.js'); return (await V.diagnostics()).filterResting; });
+    await until(a, async () => { const V = await import('/js/voice.js'); return (await V.diagnostics()).filterResting; });
     ok('while you’re muted, the noise filter rests (saving battery)', true);
     await a.click('#micBtn');
-    await a.waitForFunction(async () => { const V = await import('/js/voice.js'); const d = await V.diagnostics(); return !d.filterResting && d.filter === 'speech'; });
+    await until(a, async () => { const V = await import('/js/voice.js'); const d = await V.diagnostics(); return !d.filterResting && d.filter === 'speech'; });
     ok('…and works again when you unmute', true);
 
     // Off, and back on
     await a.click('#noiseBtn');
-    await a.waitForFunction(async () => { const V = await import('/js/voice.js'); return (await V.diagnostics()).noise === 'off'; });
+    await until(a, async () => { const V = await import('/js/voice.js'); return (await V.diagnostics()).noise === 'off'; });
     const d2 = await diag();
     ok('the 🌊 button turns it off: the raw microphone, no filter', d2.filter === null && await a.evaluate(() => JSON.parse(localStorage.getItem('pl:settings')).noiseMode === 'off'));
     await a.click('#noiseBtn');
-    await a.waitForFunction(async () => { const V = await import('/js/voice.js'); return (await V.diagnostics()).filter === 'speech'; }, null, { timeout: 10000 });
+    await until(a, async () => { const V = await import('/js/voice.js'); return (await V.diagnostics()).filter === 'speech'; }, null, { timeout: 10000 });
     ok('…and on again', true);
     const served = await (await fetch(`${srv.url}/vendor/gtcrn-worklet.js`)).text();
     ok('a replaced filter stops running (the package’s “destroy” message is fixed)', served.includes('this.port.onmessage=e=>{e.data===`destroy`&&this.destroy()}'));
@@ -212,7 +212,7 @@ export default async function (ok) {
     const c = await signUp(browser, srv.url, 'Mert');
     await c.route('**/vendor/gtcrn.wasm', (route) => route.abort());
     await joinVoice(c);
-    await c.waitForFunction(async () => { const V = await import('/js/voice.js'); return !!(await V.diagnostics()).filter; }, null, { timeout: 10000 });
+    await until(c, async () => { const V = await import('/js/voice.js'); return !!(await V.diagnostics()).filter; }, null, { timeout: 10000 });
     const d3 = await c.evaluate(async () => (await import('/js/voice.js')).diagnostics());
     ok(`where the speech model can’t run: the steady-noise filter, the low cut and the browser’s own filter (${d3.filter}, browser filter ${d3.browserNs})`, d3.filter === 'steady' && d3.lowCut && d3.browserNs === true);
 

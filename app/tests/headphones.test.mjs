@@ -4,7 +4,7 @@
    turn it off. */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startServer, launchBrowser, signUp, joinVoice } from './lib.mjs';
+import { startServer, launchBrowser, signUp, joinVoice, until } from './lib.mjs';
 
 const VOICE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'voice.wav');
 
@@ -22,7 +22,7 @@ export default async function (ok) {
     await a.click('#setBtn'); await a.click('#settings [data-settab="voice"]');
     ok('Settings → Voice has a Headphones mode switch, off', await a.isVisible('#setHeadphones') && !(await a.isChecked('#setHeadphones')));
     await a.check('#setHeadphones');
-    await a.waitForFunction(async () => { const V = await import('/js/voice.js'); const d = await V.diagnostics(); return d.echoCancel === false && d.micAutoGain === false; }, null, { timeout: 20000 }).catch(() => {});
+    await until(a, async () => { const V = await import('/js/voice.js'); const d = await V.diagnostics(); return d.echoCancel === false && d.micAutoGain === false; }, null, { timeout: 20000 }).catch(() => {});
     const on = await mic();
     ok(`with headphones mode on, the microphone runs without echo cancellation and automatic volume (${on.ec}, ${on.agc})`, on.hp === true && on.ec === false && on.agc === false);
     ok('…and you stay in voice, still sending', on.inVoice && on.sending);
@@ -42,7 +42,7 @@ export default async function (ok) {
     await a.waitForSelector('.toast:has-text("headphones mode is on")', { timeout: 60000 });
     ok('if speakers reach the microphone, the echo warning says headphones mode is on', true);
     await a.click('.toast:has-text("headphones mode is on") button');
-    await a.waitForFunction(async () => { const V = await import('/js/voice.js'); const d = await V.diagnostics(); return d.echoCancel === true && d.micAutoGain === true && d.headphones === false; }, null, { timeout: 20000 }).catch(() => {});
+    await until(a, async () => { const V = await import('/js/voice.js'); const d = await V.diagnostics(); return d.echoCancel === true && d.micAutoGain === true && d.headphones === false; }, null, { timeout: 20000 }).catch(() => {});
     const off = await mic();
     ok(`…and its button turns headphones mode off (headphones ${off.hp}, echo cancellation ${off.ec}, automatic volume ${off.agc})`, off.hp === false && off.ec === true && off.agc === true);
 

@@ -2,6 +2,9 @@
    Add a new entry at the top with the next id; everyone sees it once (the server remembers, so not again on
    their other devices). New accounts skip notes from before they joined. */
 export const NEWS = [
+  { id: 23, items: [
+    ['🧹', 'Strong noise filter', 'New in Settings → Voice: a strong noise filter that removes more of the music, keyboard and fan noise around you. It needs more of your device, so it’s best on a computer.'],
+  ] },
   { id: 22, items: [
     ['🎧', 'Headphones mode', 'With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.'],
   ] },

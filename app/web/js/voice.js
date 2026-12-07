@@ -67,11 +67,44 @@ function loadGtcrn() {
   }
   return gtcrnReady;
 }
+/* The strong noise filter (Settings → Voice): DeepFilterNet 3 (dfn-worklet.js). Its files (about 10 MB) are
+   fetched only by people who choose it. It runs in an audio engine of its own, so it never holds up what you hear.
+   When a device is too slow for it, the standard filter takes over on that device (and Settings says so). */
+let dfnFiles = null, micEngine = null;
+function loadDfn() {
+  if (!dfnFiles) {
+    const wasm = fetch(absUrl('/dfn/df_bg.wasm')).then((r) => { if (!r.ok) throw new Error('no model'); return WebAssembly.compileStreaming ? WebAssembly.compileStreaming(r) : r.arrayBuffer().then((b) => WebAssembly.compile(b)); });
+    const model = fetch(absUrl('/dfn/model.tar.gz')).then((r) => { if (!r.ok) throw new Error('no model'); return r.arrayBuffer(); });
+    dfnFiles = Promise.all([wasm, model]).then(([module, bytes]) => ({ module, bytes })).catch((e) => { dfnFiles = null; throw e; });
+  }
+  return dfnFiles;
+}
+function micAudio() {
+  if (!micEngine || micEngine.state === 'closed') { const A = window.AudioContext || window.webkitAudioContext; micEngine = new A({ sampleRate: 48000 }); }
+  if (micEngine.sampleRate !== 48000) throw new Error(`the audio engine runs at ${micEngine.sampleRate} Hz, the model needs 48 kHz`);
+  if (micEngine.state === 'suspended') micEngine.resume().catch(() => {});
+  return micEngine;
+}
+export const strongTooSlow = () => { try { return localStorage.getItem('pl:strongSlow') === '1'; } catch { return false; } };
+function markStrongTooSlow(on) { try { if (on) localStorage.setItem('pl:strongSlow', '1'); else localStorage.removeItem('pl:strongSlow'); } catch {} }
+const wantStrong = () => settings.noiseMode === 'on' && settings.noiseModel === 'strong' && !strongTooSlow();
+const earlyNews = new WeakMap();   // filter → what it said before it was put in place (handled once it is)
+function onStrongMessage(d, node) {
+  if (d.type === 'ready') V.strongStates = d.states;   // (for the tests: how many filter states it has made)
+  if (!V.fx || V.fx.node !== node) { if (d.type !== 'ready') earlyNews.set(node, d); return; }
+  if (d.type === 'slow' || d.type === 'failed') {
+    if (d.type === 'slow') markStrongTooSlow(true);
+    log('voice', d.type === 'slow' ? `The strong noise filter is too slow on this device (${d.ms.toFixed(1)} ms per 10 ms); the standard one takes over` : `The strong noise filter couldn't start: ${d.error}`);
+    V.strongProblem = d.type;
+    if (V.rawStream && !V.noMic) installMic(V.rawStream, true).then(applyMic);
+    hooks.change();
+  }
+}
 function teardownFx() {
   const fx = V.fx; V.fx = null;
   if (!fx) return;
   for (const n of [fx.source, ...(fx.lowcut || []), fx.node, fx.airDelay, fx.air, fx.gate, fx.gain, ...(fx.effect ? fx.effect.nodes : [])]) { try { n && n.stop && n.stop(); } catch {} try { n && n.disconnect(); } catch {} }
-  if (fx.filter === 'speech') try { fx.node.port.postMessage('destroy'); } catch {}   // stop the model running in the background
+  if (fx.filter === 'speech' || fx.filter === 'strong') try { fx.node.port.postMessage('destroy'); } catch {}   // stop the model running in the background
 }
 /* The low cut in front of the noise filter: two filters make one steep one (4th-order Butterworth at 100 Hz; for these
    filters the browser takes Q in dB). */
@@ -81,27 +114,24 @@ const needsFx = () => settings.noiseMode === 'on' || Math.abs(settings.inputVol 
 
 /* ================= voice effects (for fun: your friends hear you through them) ================= */
 export const VOICE_FX = ['none', 'robot', 'deep', 'chipmunk', 'cave', 'radio', 'alien', 'demon', 'underwater', 'arcade', 'wobbly', 'ghost', 'harmony', 'stadium', 'glitch', 'slowmo'];
-/* The voice gate (gate-worklet.js): with the noise filter on, the mic is cut completely between sentences. */
-let gateReady = null;
-function loadGate() {
-  const c = audioCtx();
+/* Audio steps (worklets) are loaded into each audio engine that uses them, once. */
+const loadedIn = new WeakMap();   // audio engine → Map(url → loading)
+function moduleIn(c, url) {
   if (!c.audioWorklet || typeof AudioWorkletNode !== 'function') return Promise.reject(new Error('no worklet'));
-  if (!gateReady) gateReady = c.audioWorklet.addModule(absUrl('/gate-worklet.js')).catch((e) => { gateReady = null; throw e; });
-  return gateReady;
+  let m = loadedIn.get(c);
+  if (!m) { m = new Map(); loadedIn.set(c, m); }
+  if (!m.has(url)) m.set(url, c.audioWorklet.addModule(absUrl(url)).catch((e) => { m.delete(url); throw e; }));
+  return m.get(url);
 }
+/* The voice gate (gate-worklet.js): with the noise filter on, the mic is cut completely between sentences. */
+const loadGate = (c = audioCtx()) => moduleIn(c, '/gate-worklet.js');
 let airReady = null;
 function loadAir() {
   const c = audioCtx();
   if (!airReady) airReady = c.audioWorklet.addModule(absUrl('/air-worklet.js')).catch((e) => { airReady = null; throw e; });
   return airReady;
 }
-let pitchReady = null;
-function loadPitch() {
-  const c = audioCtx();
-  if (!c.audioWorklet || typeof AudioWorkletNode !== 'function') return Promise.reject(new Error('no worklet'));
-  if (!pitchReady) pitchReady = c.audioWorklet.addModule('/voice-fx-worklet.js').catch((e) => { pitchReady = null; throw e; });
-  return pitchReady;
-}
+const loadPitch = (c = audioCtx()) => moduleIn(c, '/voice-fx-worklet.js');
 const softClip = (k) => { const n = 1024, curve = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(k * x) / Math.tanh(k); } return curve; };
 /* Nodes for one effect: sound goes into `input` and comes out of `output`. */
 async function effectChain(c, kind) {
@@ -109,7 +139,7 @@ async function effectChain(c, kind) {
   const keep = (n) => { nodes.push(n); return n; };
   const gain = (v) => { const g = keep(c.createGain()); g.gain.value = v; return g; };
   const filter = (type, f, q = 0.7) => { const b = keep(c.createBiquadFilter()); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
-  const worklet = async (name, opts) => { await loadPitch(); return keep(new AudioWorkletNode(c, name, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: opts })); };
+  const worklet = async (name, opts) => { await loadPitch(c); return keep(new AudioWorkletNode(c, name, { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: opts })); };
   const pitch = (ratio) => worklet('pl-pitch', { ratio });
   const shaper = (k) => { const w = keep(c.createWaveShaper()); w.curve = softClip(k); return w; };
   // A delay whose length swings back and forth: the voice's pitch wobbles (vibrato), slow or fast.
@@ -232,10 +262,27 @@ export function setMonitor(on) {
 export const monitoring = () => !!monitor;
 async function buildSend(raw) {
   if (!needsFx()) { teardownFx(); return raw; }
+  // The strong filter, when chosen: in its own audio engine (the rest of the chain goes there too)
+  let strong = null;
+  if (wantStrong() && V.strongProblem !== 'failed') {
+    try { const c2 = micAudio(), files = await loadDfn(); await moduleIn(c2, '/dfn-worklet.js'); strong = { c: c2, files }; }
+    catch (e) { log('voice', `The strong noise filter isn't available here: ${e.message}`); V.strongProblem = 'unavailable'; }
+  }
   let c, source;
-  try { c = audioCtx(); source = c.createMediaStreamSource(raw); } catch { teardownFx(); return raw; }
+  try { c = strong ? strong.c : audioCtx(); source = c.createMediaStreamSource(raw); } catch { teardownFx(); return raw; }
   let node = null, filter = null;
-  if (settings.noiseMode === 'on') {
+  if (strong) {
+    try {
+      const budget = Number((() => { try { return localStorage.getItem('pl:test-strong-budget'); } catch { return null; } })()) || undefined;
+      node = new AudioWorkletNode(c, 'pl-dfn', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { module: strong.files.module, model: strong.files.bytes, attenLim: 30, budgetMs: budget } });
+      const me = node; node.port.onmessage = (e) => onStrongMessage(e.data, me);
+      filter = 'strong'; speechOk = true; V.strongProblem = null;
+    } catch (e) {
+      log('voice', `The strong noise filter couldn't start: ${e.message}`);
+      V.strongProblem = 'failed'; node = null; c = audioCtx(); source = c.createMediaStreamSource(raw);
+    }
+  }
+  if (!node && settings.noiseMode === 'on') {
     try {
       const wasmBinary = await loadGtcrn();
       node = new AudioWorkletNode(c, '@sapphi-red/web-noise-suppressor/gtcrn', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { maxChannels: 1, wasmBinary } });
@@ -258,7 +305,7 @@ async function buildSend(raw) {
   // With the noise filter on, the mic is also cut between sentences (friends hear nothing while you're not talking).
   let gate = null;
   if (settings.noiseMode === 'on') {
-    try { await loadGate(); gate = new AudioWorkletNode(c, 'pl-voice-gate', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] }); } catch {}
+    try { await loadGate(c); gate = new AudioWorkletNode(c, 'pl-voice-gate', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] }); } catch {}
   }
   let effect = null;
   if (settings.voiceFx !== 'none') {
@@ -281,6 +328,7 @@ async function buildSend(raw) {
   gain.connect(dest);
   teardownFx();
   V.fx = { source, lowcut, feed, node, air, airDelay, gate, gain, dest, effect, filter };
+  if (filter === 'strong' && earlyNews.has(node)) setTimeout(() => onStrongMessage(earlyNews.get(node), node));
   return dest.stream;
 }
 export let localMeter = { source: null, analyser: null };
@@ -339,6 +387,15 @@ export function stopMic() {
   teardownFx();
   V.rawStream = V.micStream = V.sendTrack = null; V.noMic = true;
 }
+/* The noise filter's strength: standard or strong (choosing strong again gives a device that was too slow another try). */
+export async function setNoiseModel(model) {
+  if (!['standard', 'strong'].includes(model)) return;
+  const was = settings.noiseModel;
+  settings.noiseModel = model; saveSettings();
+  if (model === 'strong') { markStrongTooSlow(false); V.strongProblem = null; }
+  if ((was !== model || model === 'strong') && V.rawStream && !V.noMic) { await installMic(V.rawStream, true); applyMic(); }
+  hooks.change();
+}
 /* Headphones mode (Settings → Voice): the microphone without echo cancellation and automatic volume. It needs a fresh
    microphone stream, which takes a moment; you stay in voice. */
 export async function setHeadphones(on) {
@@ -356,7 +413,7 @@ export async function setNoiseMode(mode) {
 let rebuilding = null;
 export function setInputVol(v) {
   settings.inputVol = clampLevel(v); saveSettings();
-  if (V.fx && V.fx.gain) { V.fx.gain.gain.setTargetAtTime(settings.inputVol, audioCtx().currentTime, 0.03); return; }
+  if (V.fx && V.fx.gain) { V.fx.gain.gain.setTargetAtTime(settings.inputVol, V.fx.gain.context.currentTime, 0.03); return; }   // (its own engine's clock: the strong filter's chain runs in another)
   if (!needsFx() || !V.rawStream || V.noMic || rebuilding) return;
   rebuilding = installMic(V.rawStream, true).then(applyMic).finally(() => { rebuilding = null; });
 }
@@ -895,7 +952,7 @@ export async function diagnostics() {
     muted: V.muted, deafened: V.deafened, serverMuted: V.serverMuted, ptt: settings.ptt, sharing: V.sharing, camera: V.camera,
     mic: raw ? { label: raw.label, state: raw.readyState, muted: raw.muted, enabled: raw.enabled } : null,
     send: V.sendTrack ? { state: V.sendTrack.readyState, enabled: V.sendTrack.enabled, live: micLive() } : null,
-    micIssue: V.micIssue, noMic: V.noMic, noise: settings.noiseMode, filterRunning: !!(V.fx && V.fx.node), filterResting: !!(V.fx && V.fx.resting), gate: !!(V.fx && V.fx.gate), lowCut: !!(V.fx && V.fx.lowcut), fullRange: !!(V.fx && V.fx.air), headphones: settings.headphones, echoCancel: raw && raw.getSettings ? raw.getSettings().echoCancellation : null, micAutoGain: raw && raw.getSettings ? raw.getSettings().autoGainControl : null, browserNs: raw && raw.getSettings ? raw.getSettings().noiseSuppression : null, filter: V.fx ? V.fx.filter || null : null, audio: ctx,
+    micIssue: V.micIssue, noMic: V.noMic, noise: settings.noiseMode, filterRunning: !!(V.fx && V.fx.node), filterResting: !!(V.fx && V.fx.resting), gate: !!(V.fx && V.fx.gate), lowCut: !!(V.fx && V.fx.lowcut), fullRange: !!(V.fx && V.fx.air), noiseModel: settings.noiseModel, strongTooSlow: strongTooSlow(), strongProblem: V.strongProblem || null, strongStates: V.strongStates || 0, headphones: settings.headphones, echoCancel: raw && raw.getSettings ? raw.getSettings().echoCancellation : null, micAutoGain: raw && raw.getSettings ? raw.getSettings().autoGainControl : null, browserNs: raw && raw.getSettings ? raw.getSettings().noiseSuppression : null, filter: V.fx ? V.fx.filter || null : null, audio: ctx,
     peers: [],
   };
   for (const p of V.peers.values()) {
@@ -991,6 +1048,8 @@ function keepAudioAlive() {
     const c = audioCtx();
     if (c.state !== 'running' && !keepAudioAlive.warned) { keepAudioAlive.warned = true; log('voice', `Audio engine was ${c.state}; restarting it`); }
     if (c.state === 'running') keepAudioAlive.warned = false;
+    // the strong noise filter's engine too (your microphone goes through it)
+    if (micEngine && micEngine.state !== 'running' && micEngine.state !== 'closed') micEngine.resume().catch(() => {});
   } catch {}
   if (V.sendTrack && V.sendTrack.readyState === 'ended' && !V.noMic && !keepAudioAlive.micBusy) {
     keepAudioAlive.micBusy = true;

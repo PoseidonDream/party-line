@@ -3506,9 +3506,13 @@ function syncSettingsForm() {
   $('#setAvRemove').hidden = !S.me.avatar;
   $('#setNoise').checked = settings.noiseMode === 'on';
   $('#setHeadphones').checked = settings.headphones;
+  for (const r of document.querySelectorAll('input[name="noiseModel"]')) r.checked = r.value === settings.noiseModel;
+  $('#noiseModels').setAttribute('aria-disabled', String(settings.noiseMode !== 'on'));
   // During a call: which filter is actually running on this device
   Voice.diagnostics().then((d) => {
-    const msg = !V.channelId || d.noise !== 'on' ? '' : d.filter === 'speech' ? t('✅ Running now: only your voice gets through.')
+    const msg = d.noise === 'on' && settings.noiseModel === 'strong' && d.strongTooSlow ? t('⚠️ This device is too slow for the strong filter, so the standard one is on. Choose Strong again to give it another try.')
+      : d.noise === 'on' && settings.noiseModel === 'strong' && d.strongProblem && d.filter !== 'strong' ? t('⚠️ The strong filter couldn’t start on this device, so the standard one is on.')
+      : !V.channelId || d.noise !== 'on' ? '' : d.filter === 'strong' ? t('✅ Running now: the strong filter.') : d.filter === 'speech' ? t('✅ Running now: only your voice gets through.')
       : d.filter ? t('⚠️ This device can’t run the voice filter, so only steady noise (fans, hum) is removed. Headphones help.') : '';
     $('#noiseState').textContent = msg; $('#noiseState').hidden = !msg;
   }).catch(() => {});
@@ -3710,7 +3714,8 @@ $('#setCam').addEventListener('change', async (e) => {
 $('#setSpeaker').addEventListener('change', (e) => { settings.speakerId = e.target.value; saveSettings(); Voice.applySpeaker(); });
 $('#inVol').addEventListener('input', (e) => { $('#inVolOut').textContent = `${e.target.value}%`; Voice.setInputVol(e.target.value / 100); });
 $('#outVol').addEventListener('input', (e) => { $('#outVolOut').textContent = `${e.target.value}%`; settings.outputVol = clampListen(e.target.value / 100); saveSettings(); Voice.applyAllVolumes(); });
-$('#setNoise').addEventListener('change', (e) => Voice.setNoiseMode(e.target.checked ? 'on' : 'off').then(renderUserArea));
+$('#setNoise').addEventListener('change', (e) => Voice.setNoiseMode(e.target.checked ? 'on' : 'off').then(() => { renderUserArea(); syncSettingsForm(); }));
+document.querySelectorAll('input[name="noiseModel"]').forEach((r) => r.addEventListener('change', () => { Voice.setNoiseModel(r.value).then(() => { renderUserArea(); syncSettingsForm(); }); if (r.value === 'strong') track('strongfilter'); }));
 $('#setHeadphones').addEventListener('change', (e) => { Voice.setHeadphones(e.target.checked).then(renderUserArea); track('headphones'); });
 document.querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener('change', () => setTheme(r.value)));
 document.querySelectorAll('input[name="look"]').forEach((r) => r.addEventListener('change', () => { settings.look = r.value; saveSettings(); applyTheme(); track('theme'); }));

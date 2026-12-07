@@ -17,7 +17,8 @@ if (!['none', 'robot', 'deep', 'chipmunk', 'cave', 'radio', 'alien', 'demon', 'u
 if (!['system', 'dark', 'light'].includes(settings.theme)) settings.theme = 'dark';
 if (!['amber', 'cyan', 'violet', 'green', 'pink', 'white'].includes(settings.accent)) settings.accent = 'amber';
 if (!['classic', 'paper', 'arcade', 'sunset'].includes(settings.look)) settings.look = 'classic';
-settings.headphones = settings.headphones === true;   // headphones mode (Settings → Voice): off unless chosen
+settings.headphones = settings.headphones === true;
+if (settings.noiseModel !== 'strong') settings.noiseModel = 'standard';   // the noise filter's strength (Settings → Voice)   // headphones mode (Settings → Voice): off unless chosen
 // Party Line went black: "match my device" from before becomes dark once (people can switch back in Settings).
 if (!settings.themeV) { if (settings.theme === 'system') settings.theme = 'dark'; settings.themeV = 2; }
 settings.inputVol = clampLevel(settings.inputVol); settings.outputVol = clampListen(settings.outputVol);

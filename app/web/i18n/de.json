@@ -1343,5 +1343,15 @@
 "For when you wear headphones: your microphone skips echo cancellation and automatic volume, so your voice sounds more natural. Not with speakers: friends would hear themselves. If friends say you’re quiet, turn Your mic volume up.": "Wenn du Kopfhörer trägst: Dein Mikrofon lässt Echounterdrückung und automatische Lautstärke weg, so klingt deine Stimme natürlicher. Nicht mit Lautsprechern: Freunde würden sich selbst hören. Wenn Freunde sagen, du bist leise, stell Deine Mikrofonlautstärke höher.",
 "🎧 Your friends may be hearing themselves: sound from your speakers is reaching your microphone, and headphones mode is on (no echo cancellation). Wear headphones, or turn headphones mode off.": "🎧 Deine Freunde hören sich vielleicht selbst: Ton aus deinen Lautsprechern erreicht dein Mikrofon, und der Kopfhörer-Modus ist an (keine Echounterdrückung). Trag Kopfhörer oder schalte den Kopfhörer-Modus aus.",
 "Turn it off": "Ausschalten",
-"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "Mit Kopfhörern: Einstellungen → Audio → Kopfhörer-Modus einschalten. Deine Stimme klingt natürlicher, ohne Echounterdrückung und automatische Lautstärke."
+"With headphones on, turn on Settings → Voice → Headphones mode: your voice sounds more natural, without echo cancellation and automatic volume.": "Mit Kopfhörern: Einstellungen → Audio → Kopfhörer-Modus einschalten. Deine Stimme klingt natürlicher, ohne Echounterdrückung und automatische Lautstärke.",
+"Noise filter strength": "Stärke des Rauschfilters",
+"Standard": "Standard",
+"Light on your device. Works everywhere.": "Schont dein Gerät. Läuft überall.",
+"Strong": "Stark",
+"Removes more music, keyboard and fan noise. Uses more of your computer: good on a PC, too much for most phones (if your device can’t keep up, the standard one takes over by itself). Downloads about 10 MB the first time.": "Entfernt mehr Musik, Tastatur- und Lüftergeräusche. Braucht mehr Leistung: gut auf einem PC, zu viel für die meisten Handys (kommt dein Gerät nicht mit, übernimmt von selbst der Standardfilter). Lädt beim ersten Mal etwa 10 MB herunter.",
+"⚠️ This device is too slow for the strong filter, so the standard one is on. Choose Strong again to give it another try.": "⚠️ Dieses Gerät ist zu langsam für den starken Filter, deshalb ist der Standardfilter an. Wähle Stark erneut, um es noch einmal zu versuchen.",
+"✅ Running now: the strong filter.": "✅ Läuft gerade: der starke Filter.",
+"Strong noise filter": "Starker Rauschfilter",
+"New in Settings → Voice: a strong noise filter that removes more of the music, keyboard and fan noise around you. It needs more of your device, so it’s best on a computer.": "Neu unter Einstellungen → Audio: ein starker Rauschfilter, der mehr Musik, Tastatur- und Lüftergeräusche um dich herum entfernt. Er braucht mehr Leistung, am besten also auf einem Computer.",
+"⚠️ The strong filter couldn’t start on this device, so the standard one is on.": "⚠️ Der starke Filter konnte auf diesem Gerät nicht starten, deshalb ist der Standardfilter an."
 }
