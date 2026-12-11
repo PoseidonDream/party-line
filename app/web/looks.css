@@ -303,6 +303,11 @@ html[data-look="arcade"][data-theme="light"] {
 :where(html[data-look="arcade"]) .tile .avatar { border-radius: 28%; }
 :where(html[data-look="arcade"]) .tile .avatar:not(.has-img) { background: #ffffff; color: #15131a; box-shadow: inset 0 0 0 3px var(--ink), 4px 4px 0 var(--ink); }
 :where(html[data-look="arcade"]) .tile-name { font: 600 15px/1.4 var(--font-display); letter-spacing: -.02em; }
+/* The cards are light in the dark too: a Legend name shines in the light theme's colours there, and a name colour
+   (picked to read on dark) gets the ink outline, so it reads on every card. */
+:where(html[data-look="arcade"]) .tile { --lg1: #c2185f; --lg2: #3f5bff; --lg3: #7a1fd8; }
+:where(html[data-look="arcade"]) .tile .name-legend { --nc: var(--lg1) !important; }
+:where(html[data-look="arcade"]) .tile-name[style*="color"] .nm:not(.name-legend) { text-shadow: -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 1px 1px 0 var(--ink), 2px 2px 0 var(--ink); }
 :where(html[data-look="arcade"]) .tile-sub { font-weight: 600; }
 :where(html[data-look="arcade"]) .vs-state { font-family: var(--font-display); }
 /* the sign-in screen and the loading screen */

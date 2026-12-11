@@ -2,7 +2,7 @@
    there before the page draws (also on the loading and sign-in screens), and works together with Dark/Light and
    the accent colour. Paper's serif typeface is only fetched by people who choose Paper. (Text contrast in every
    look, dark and light, is checked in a11y.test.mjs.) */
-import { startServer, launchBrowser, signUp } from './lib.mjs';
+import { startServer, launchBrowser, signUp, joinVoice, openDb } from './lib.mjs';
 
 export default async function (ok) {
   const srv = await startServer();
@@ -63,6 +63,19 @@ export default async function (ok) {
     ok('the look is there before the app’s code has arrived (the loading screen wears it)', early.attr === 'arcade' && early.bg === 'rgb(29, 26, 44)');
     release(); await p.unroute('**/js/main.js');
     await p.waitForSelector('#room:not([hidden])');
+
+    // Arcade's voice cards are light in the dark too: a Legend name (admins have one) shines in dark colours there, and
+    // a name colour (picked to read on dark) gets the ink outline
+    const admin = await signUp(browser, srv.url, 'Poseidon'), b = await signUp(browser, srv.url, 'Bora');
+    const db = openDb(srv); db.prepare("UPDATE users SET name_color = '#ffd76a' WHERE name = 'Bora'").run(); db.close();
+    await p.reload(); await p.waitForSelector('#room:not([hidden])');
+    await joinVoice(p); await joinVoice(admin); await joinVoice(b);
+    await p.waitForSelector('#tiles .tile .name-legend'); await p.waitForSelector('#tiles .tile-name[style*="color"]');
+    const cards = await p.evaluate(() => ({ legend: getComputedStyle(document.querySelector('#tiles .tile .name-legend')).backgroundImage,
+      outline: getComputedStyle(document.querySelector('#tiles .tile-name[style*="color"] .nm:not(.name-legend)')).textShadow }));
+    ok(`Arcade: a Legend name reads on the light voice cards (${(cards.legend.match(/rgb\([^)]*\)/) || [])[0]})`, cards.legend.includes('rgb(194, 24, 95)') && !cards.legend.includes('rgb(255, 215, 106)'));
+    ok('…and so does a name colour (an ink outline)', cards.outline !== 'none' && (cards.outline.match(/rgb\(/g) || []).length >= 4);
+    await p.click('#vcLeaveBtn'); await admin.close(); await b.close();
 
     await p.click('#setBtn'); await p.click('#settings [data-settab="look"]');
     await pick('look', 'classic'); await pick('theme', 'dark');
